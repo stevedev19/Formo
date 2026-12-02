@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* Dark mode is class-based so each screen can pick its own default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* A phone on its side: too short for the stacked or desktop workout layout. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 540px));
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* FitVision AI design tokens (exact hex values from the design spec). */
+@theme {
+  --color-canvas: #f6f8f6;
+  --color-night: #0b0f14;
+  --color-surface: #111827;
+  --color-ink: #111827;
+  --color-camera: #0f172a;
+  --color-muted: #4b5563;
+  --color-track: #e5e7eb;
+  --color-brand: #22c55e;
+  --color-brand-ink: #052e16;
+  --color-good-bg: #ecfdf5;
+  --color-good-border: #86efac;
+  --color-good-title: #065f46;
+  --color-good-body: #064e3b;
+  --color-warn-bg: #fffbeb;
+  --color-warn-border: #f59e0b;
+  --color-warn-text: #78350f;
+
+  --animate-feedback-in: feedback-in 220ms ease-out;
+  --animate-soft-pulse: soft-pulse 2s ease-out infinite;
+
+  @keyframes feedback-in {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes soft-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    80%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* ---------------------------------------------------------------------------
+ * Purposeful motion. Transform + opacity only. Every class below has a
+ * reduced-motion fallback at the end of the file: no transforms, fades ≤150ms.
+ * ------------------------------------------------------------------------- */
+
+@keyframes fx-bump {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes fx-rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fx-toast-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fx-toast-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(16px); }
+}
+@keyframes fx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fx-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes fx-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes fx-set-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@keyframes fx-rest-ring {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: var(--ring-length); }
+}
+
+/* 1. Rep counter */
+.fx-bump { transform-origin: bottom left; animation: fx-bump 200ms ease-out; }
+/* 6. Feedback card */
+.fx-card-in { animation: fx-rise-in 200ms ease-out both; }
+.fx-card-out { animation: fx-fade-out 150ms ease-in both; }
+/* 7. Correction toast */
+.fx-toast-in { animation: fx-toast-in 220ms ease-out both; }
+.fx-toast-out { animation: fx-toast-out 160ms ease-in both; }
+/* 5. Set complete */
+.fx-fill { transform-origin: left; animation: fx-fill 200ms ease-out both; }
+.fx-set-pulse { display: inline-block; animation: fx-set-pulse 280ms ease-in-out; }
+/* 9 + 10. Onboarding steps and page enter (delay set per element for the stagger) */
+.fx-rise-in { animation: fx-rise-in 280ms ease-out both; }
+/* 4. Rest ring: linear for the whole rest; --ring-duration is set per ring */
+.fx-rest-ring { animation: fx-rest-ring var(--ring-duration) linear forwards; }
+
+/* Landing page: cards with a concave corner cut out (plain rounded corners where unsupported) */
+.lp-notch { --nw: 34%; --nh: 52px; }
+.lp-notch, .lp-notch-bl { --r: 24px; }
+@supports (clip-path: shape(from 0 0, hline to 100%)) {
+  .lp-notch {
+    clip-path: shape(from 0 var(--r), arc to var(--r) 0 of var(--r) cw,
+      hline to calc(100% - var(--nw) - var(--r)), arc to calc(100% - var(--nw)) var(--r) of var(--r) cw,
+      vline to calc(var(--nh) - var(--r)), arc to calc(100% - var(--nw) + var(--r)) var(--nh) of var(--r) ccw,
+      hline to calc(100% - var(--r)), arc to 100% calc(var(--nh) + var(--r)) of var(--r) cw,
+      vline to calc(100% - var(--r)), arc to calc(100% - var(--r)) 100% of var(--r) cw,
+      hline to var(--r), arc to 0 calc(100% - var(--r)) of var(--r) cw, close);
+  }
+  .lp-notch-bl {
+    clip-path: shape(from 0 var(--r), arc to var(--r) 0 of var(--r) cw,
+      hline to calc(100% - var(--r)), arc to 100% var(--r) of var(--r) cw,
+      vline to calc(100% - var(--r)), arc to calc(100% - var(--r)) 100% of var(--r) cw,
+      hline to calc(34% + var(--r)), arc to 34% calc(100% - var(--r)) of var(--r) cw,
+      vline to calc(100% - 52px + var(--r)), arc to calc(34% - var(--r)) calc(100% - 52px) of var(--r) ccw,
+      hline to var(--r), arc to 0 calc(100% - 52px - var(--r)) of var(--r) cw, close);
+  }
+}
+
+/* Landing page scroll motion. Content is fully visible wherever this isn't supported. */
+.lp-tilt { transform: rotate(8deg); }
+@keyframes lp-reveal { from { opacity: 0; transform: translateY(32px); } }
+@keyframes lp-ink { from { color: #6b7280; } }
+@keyframes lp-tilt { from { transform: translateY(60px) rotate(16deg); } to { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @supports (animation-timeline: view()) {
+    .lp-reveal { animation: lp-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .lp-ink { animation: lp-ink linear both; animation-timeline: view(); animation-range: entry 60% cover 50%; }
+    .lp-tilt { animation: lp-tilt linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-bump,
+  .fx-set-pulse,
+  .fx-rest-ring {
+    animation: none;
+  }
+  .fx-fill { animation: fx-fade-in 150ms ease-out both; }
+  .fx-card-in,
+  .fx-toast-in,
+  .fx-rise-in {
+    animation: fx-fade-in 150ms ease-out both;
+  }
+  .fx-card-out,
+  .fx-toast-out {
+    animation: fx-fade-out 150ms ease-in both;
+  }
+}
