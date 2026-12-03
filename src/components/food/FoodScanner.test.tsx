@@ -58,11 +58,31 @@ describe("food scanner", () => {
     press("Analyze photo");
     await screen.findByRole("heading", { name: "Check before adding" });
     expect(onAdd).not.toHaveBeenCalled();
-    expect(screen.getByText("Estimated: about 90 kcal")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Grams"), { target: { value: "120" } });
+    expect(screen.getByText("About 90 kcal")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Grams of Egg"), { target: { value: "120" } });
     fireEvent.change(screen.getByLabelText("Food"), { target: { value: "Two eggs" } });
-    press("Add to log");
+    expect(screen.getByText("Calories").nextSibling!.textContent).toBe("180 kcal");
+    press("Log food");
     expect(onAdd).toHaveBeenCalledWith(EGG, "Two eggs", 120);
+    expect(screen.getByText("Logged 1 food.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Scan food" })).toBeTruthy();
+  });
+  it("logs every food left in the list at once, and none while an amount is wrong", async () => {
+    const olive = { ...EGG, name: "Olive" }, salmon = { ...EGG, name: "Salmon" };
+    fetchMock.mockImplementation(async () => Response.json({ foods: [EGG, olive, salmon] }));
+    show();
+    choose();
+    await screen.findByRole("button", { name: "Analyze photo" });
+    press("Analyze photo");
+    await screen.findByRole("heading", { name: "Check before adding" });
+    press("Remove Olive");
+    const grams = screen.getByLabelText("Grams of Salmon");
+    fireEvent.change(grams, { target: { value: "0" } });
+    press("Log food");
+    expect(onAdd).not.toHaveBeenCalled();
+    fireEvent.change(grams, { target: { value: "100" } });
+    press("Log food");
+    expect(onAdd.mock.calls).toEqual([[EGG, "Egg", 60], [salmon, "Salmon", 100]]);
   });
   it("discards a photo without sending it", async () => {
     show();

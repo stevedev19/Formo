@@ -79,21 +79,26 @@
 
 /* Illustration colors. */
 :root {
-  /* Food page plate */
-  --plate-wood: #b98a5c;
-  --plate-grain: #a27547;
-  --plate-glass: #dfe9d8;
-  --plate-smoothie: #8db255;
-  --plate-rim: #39434f;
-  --plate-well: #28313c;
-  --plate-crust: #9a5a2c;
-  --plate-bread: #e9cfa4;
-  --plate-avocado: #b7d35c;
+  /* Food page bowl */
   --plate-herb: #3f7a2e;
-  --plate-mushroom: #efe3cf;
-  --plate-mushroom-edge: #8a6b4d;
-  --plate-tomato: #dc3b2b;
   --plate-yolk: #f6c83f;
+  --bowl-rim: #3b3f49;
+  --bowl-inner: #2b2e37;
+  --bowl-dark: #14161c;
+  --bowl-leaf: #5d9a35;
+  --bowl-leaf-light: #8fc452;
+  --bowl-vein: #b9dd84;
+  --bowl-avocado: #cfe07a;
+  --bowl-salmon-light: #ffb199;
+  --bowl-salmon: #f2785c;
+  --bowl-salmon-dark: #d95a41;
+  --bowl-olive-light: #b9b04a;
+  --bowl-olive: #6f7326;
+  --bowl-olive-hole: #3d4015;
+  --bowl-lemon: #fbe58a;
+  --bowl-cucumber: #cfe8a8;
+  --bowl-yolk: #f08c1a;
+  --bowl-egg-shade: #d8dbe0;
   --hero-backdrop: radial-gradient(60% 70% at 70% 60%, #262b38, transparent 72%), linear-gradient(180deg, #12151d, #0d1017);
   --hero-floor-light: none;
   --studio-backdrop: linear-gradient(180deg, #2a2e3a, #171a23 75%);

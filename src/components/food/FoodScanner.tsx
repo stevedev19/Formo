@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
-import { Camera, Image as ImageIcon, RotateCcw, Zap } from "lucide-react";
-import ScanResultRow from "@/components/food/ScanResultRow";
+import { Camera, Image as ImageIcon, Zap } from "lucide-react";
+import ScanReview from "@/components/food/ScanReview";
 import { BUTTON_PRIMARY, BUTTON_QUIET } from "@/components/ui";
 import { fileToPhoto, toPhoto, type Photo } from "@/lib/nutrition/photo";
-import { tagPosition, type ScannedFood, type ScanResponse } from "@/lib/nutrition/scan";
+import { type ScannedFood, type ScanResponse } from "@/lib/nutrition/scan";
 
 type State =
   | { phase: "idle" | "starting" | "live" }
   | { phase: "photo" | "sending"; photo: Photo }
   | { phase: "result"; photo: Photo; foods: ScannedFood[] };
 
-const FRAME_ASPECT = 3 / 4;
 const FAILED = "Photo scanning isn’t available right now. You can search for the food instead.";
 const NO_CAMERA = "Your camera isn’t available. Allow it for this site, or choose a photo instead.";
 const BAD_PHOTO = "That photo couldn’t be opened. Try a JPEG or PNG.";
@@ -28,6 +27,7 @@ type FoodScannerProps = { onAdd: (food: ScannedFood, name: string, grams: number
 /** Two buttons; the camera or photo opens under them. */
 export default function FoodScanner({ onAdd }: FoodScannerProps) {
   const [state, setState] = useState<State>({ phase: "idle" });
+  const [logged, setLogged] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [torch, setTorch] = useState<"none" | "off" | "on">("none");
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -36,7 +36,6 @@ export default function FoodScanner({ onAdd }: FoodScannerProps) {
   const requestRef = useRef<AbortController | null>(null);
   /** Goes up whenever the camera should be off, so a slow start knows it's stale. */
   const turnRef = useRef(0);
-  const resultsRef = useRef<HTMLHeadingElement>(null);
 
   const photoUrl = "photo" in state ? state.photo.url : null;
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl); }, [photoUrl]);
@@ -51,7 +50,13 @@ export default function FoodScanner({ onAdd }: FoodScannerProps) {
     stopCamera();
     requestRef.current?.abort();
     setProblem(null);
+    setLogged("");
     setState({ phase: "idle" });
+  };
+  const log = (items: { food: ScannedFood; name: string; grams: number }[]) => {
+    items.forEach(({ food, name, grams }) => onAdd(food, name, grams));
+    reset();
+    setLogged(`Logged ${items.length} ${items.length === 1 ? "food" : "foods"}.`);
   };
 
   // Next keeps this page alive but hidden after navigation: the camera goes off here too.
@@ -62,9 +67,6 @@ export default function FoodScanner({ onAdd }: FoodScannerProps) {
     document.addEventListener("visibilitychange", stopWhenHidden);
     return () => document.removeEventListener("visibilitychange", stopWhenHidden);
   });
-  useEffect(() => {
-    if (state.phase === "result") resultsRef.current?.focus();
-  }, [state.phase]);
 
   const startCamera = async () => {
     reset();
@@ -169,23 +171,12 @@ export default function FoodScanner({ onAdd }: FoodScannerProps) {
       <input ref={fileRef} type="file" accept="image/*" hidden aria-label="Food photo" onChange={choosePhoto} />
 
       {/* Stays mounted: the video element must exist before the camera starts. */}
-      <section aria-label="Food scanner" hidden={state.phase === "idle"} className="relative mx-auto aspect-[3/4] w-full max-w-[460px] overflow-hidden rounded-card bg-camera">
+      <section aria-label="Food scanner" hidden={state.phase === "idle" || state.phase === "result"} className="relative mx-auto aspect-[3/4] w-full max-w-[460px] overflow-hidden rounded-card bg-camera">
         <video ref={videoRef} playsInline muted aria-label="Camera view" className={`absolute inset-0 h-full w-full bg-camera object-cover ${camera ? "" : "hidden"}`} />
         {/* A local blob: next/image has nothing to optimise. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {photoUrl && <img src={photoUrl} alt="Your food photo" className="absolute inset-0 h-full w-full object-cover" />}
-        {state.phase !== "result" && <Corners />}
-
-        {state.phase === "result" &&
-          state.foods.slice(0, 5).map((food, i) => {
-            const { left, top } = tagPosition(food, state.photo.aspect, FRAME_ASPECT);
-            return (
-              <div key={i} aria-hidden="true" style={{ left: `${left}%`, top: `${top}%` }} className="absolute max-w-[40%] -translate-x-1/2 -translate-y-1/2 rounded-button bg-white px-3 py-1.5 text-ink shadow-float">
-                <p className="text-base font-semibold leading-tight tabular-nums">≈ {Math.round((food.kcalPer100g * food.grams) / 100)}</p>
-                <p className="truncate text-sm leading-tight text-text-muted">{food.name}</p>
-              </div>
-            );
-          })}
+        <Corners />
 
         <div className="absolute inset-x-0 bottom-0 bg-surface-base/85 p-4 text-white">
           {state.phase !== "idle" && problem && <p role="alert" className="mb-3 text-center text-sm">{problem}</p>}
@@ -224,25 +215,11 @@ export default function FoodScanner({ onAdd }: FoodScannerProps) {
               <button type="button" onClick={reset} className={BUTTON_QUIET}>Cancel</button>
             </div>
           )}
-          {state.phase === "result" && (
-            <button type="button" onClick={reset} className={`${BUTTON_QUIET} flex w-full items-center justify-center gap-2`}><RotateCcw aria-hidden="true" className="h-5 w-5" />Scan again</button>
-          )}
         </div>
       </section>
 
-      {state.phase === "result" && (
-        <section aria-labelledby="results-heading" className="mt-5">
-          <h3 ref={resultsRef} tabIndex={-1} id="results-heading" className="text-xl font-bold tracking-tight outline-none">Check before adding</h3>
-          <p className="mt-1 text-sm leading-normal text-text-muted dark:text-zinc-400">
-            AI guesses from your photo. Names, amounts and calories can be well off, so correct them first. Don’t use this to check for allergens.
-          </p>
-          <ul className="mt-2">
-            {state.foods.map((food, i) => (
-              <ScanResultRow key={i} food={food} onAdd={(name, grams) => onAdd(food, name, grams)} />
-            ))}
-          </ul>
-        </section>
-      )}
+      {state.phase === "result" && <ScanReview photoUrl={state.photo.url} foods={state.foods} onLog={log} onRescan={reset} />}
+      <p role="status" className={logged ? "mt-3 text-sm font-semibold" : ""}>{logged}</p>
     </div>
   );
 }

@@ -74,20 +74,25 @@ describe("food page", () => {
     await screen.findByRole("button", { name: "Add Banana, raw" });
   });
 
-  it("puts totals, search and logged foods before the decorative image", () => {
+  it("puts totals, logged foods and search in order, with a decorative image", () => {
     render(<FoodScreen />);
     const image = screen.getByTestId("food-image");
     const order = [
       screen.getByRole("region", { name: /estimated total/ }),
-      screen.getByRole("region", { name: "Add a food" }),
       screen.getByRole("region", { name: "Logged foods" }),
-      image,
+      screen.getByRole("region", { name: "Add a food" }),
     ];
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     expect(image.getAttribute("aria-hidden")).toBe("true");
     expect(image.querySelector("button, a, input")).toBeNull();
+  });
+
+  it("jumps to the search from Add food", () => {
+    render(<FoodScreen />);
+    fireEvent.click(screen.getByRole("button", { name: "Add food" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("Search foods"));
   });
 
   it("keeps days separate", async () => {
