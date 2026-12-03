@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import LimitationsNote from "@/components/LimitationsNote";
 import OnboardingPanel from "@/components/OnboardingPanel";
 import SetupScene from "@/components/SetupScene";
 import PlanEditor from "@/components/PlanEditor";
@@ -12,7 +13,7 @@ import { EXERCISES, type ExerciseId } from "@/lib/exercises/registry";
 
 export default function SetupScreen() {
   const router = useRouter();
-  const { exerciseId, plan, setPlan, selectExercise, requestStart } = usePlan();
+  const { exerciseId, plan, setPlan, selectExercise } = usePlan();
   const exercise = EXERCISES[exerciseId];
 
   const select = (id: ExerciseId) => {
@@ -24,8 +25,7 @@ export default function SetupScreen() {
   const go = (event: "onboarding_completed" | "onboarding_skipped") => {
     trackEvent(event, {});
     unlockAudio(); // user click: allowed to create the audio context now
-    requestStart();
-    router.push("/workout");
+    router.push("/calibrate"); // which then starts the workout
   };
 
   return (
@@ -33,7 +33,12 @@ export default function SetupScreen() {
         exerciseLabel={exercise.label}
         exerciseNoun={exercise.noun}
         steps={exercise.steps}
-        planSlot={<PlanEditor plan={plan} onChange={setPlan} />}
+        planSlot={
+          <>
+            <PlanEditor plan={plan} onChange={setPlan} />
+            <LimitationsNote />
+          </>
+        }
         sceneSlot={<SetupScene exercise={exerciseId} onSelect={select} />}
         cameraSlot={
           <div className="rounded-card bg-surface-raised p-3">

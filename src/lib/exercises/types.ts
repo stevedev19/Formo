@@ -13,6 +13,11 @@ export interface ExerciseSnapshot {
   formScore: number | null;
 }
 
+export interface TrackerOptions {
+  /** Squats: angle that counts as standing again. Defaults to the squat tracker's TOP_ANGLE. */
+  standingAngle?: number;
+}
+
 export interface ExerciseTracker {
   update(landmarks: Landmark[], timestampMs: number): ExerciseSnapshot;
   reset(): void;

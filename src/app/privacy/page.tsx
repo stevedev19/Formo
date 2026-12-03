@@ -30,6 +30,10 @@ export default function PrivacyPage() {
           duration so it can show your summary. Closing the tab removes it. There are no accounts.
         </p>
         <p>
+          If you calibrate, the tab also keeps your resting knee and elbow angles until you close it. They are
+          never sent.
+        </p>
+        <p>
           Your food log, and your body weight if you enter it, stay in this browser until you remove them or
           clear this site&rsquo;s data. They are never sent to us or to analytics.
         </p>

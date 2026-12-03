@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Settings2 } from "lucide-react";
 import WeightSetting from "@/components/food/WeightSetting";
+import { LIMITATIONS_ID } from "@/lib/limitations";
 
 type SettingsMenuProps = {
   soundOn: boolean;
@@ -128,7 +129,15 @@ export default function SettingsMenu({
           />
           </div>
           <WeightSetting />
-          {/* New tab: leaving this page would end the workout. */}
+          {/* New tabs: leaving this page would end the workout. */}
+          <a
+            href={`/setup#${LIMITATIONS_ID}`}
+            target="_blank"
+            rel="noopener"
+            className="block rounded py-3 text-base font-semibold underline underline-offset-4 focus-ring"
+          >
+            Limitations <span className="sr-only">(opens in a new tab)</span>
+          </a>
           <a
             href="/privacy"
             target="_blank"

@@ -1,5 +1,5 @@
 import { angleAt, smooth, type Landmark } from "../pose/angles";
-import type { ExerciseSnapshot, ExerciseTracker } from "./types";
+import type { ExerciseSnapshot, ExerciseTracker, TrackerOptions } from "./types";
 
 // ---- Tunable constants (knee angle in degrees) ----
 /** STANDING → DESCENDING when the knee angle drops below this. */
@@ -62,7 +62,7 @@ function pickLeg(landmarks: Landmark[]): Leg | null {
   return best.min < MIN_VISIBILITY ? null : leg;
 }
 
-export function createSquatTracker(): SquatTracker {
+export function createSquatTracker({ standingAngle = TOP_ANGLE }: TrackerOptions = {}): SquatTracker {
   let state: SquatState = "STANDING";
   let reps = 0;
   let smoothedAngle: number | null = null;
@@ -103,7 +103,7 @@ export function createSquatTracker(): SquatTracker {
       case "BOTTOM":
         return angle > ASCEND_ANGLE ? "ASCENDING" : null;
       case "ASCENDING":
-        return angle > TOP_ANGLE ? "STANDING" : null;
+        return angle > standingAngle ? "STANDING" : null;
     }
   };
 

@@ -1,7 +1,7 @@
 import { createBicepCurlTracker } from "./bicepCurl";
 import { createPushupTracker } from "./pushup";
 import { createSquatTracker } from "./squat";
-import type { ExerciseTracker } from "./types";
+import type { ExerciseTracker, TrackerOptions } from "./types";
 
 export type ExerciseId = "squats" | "pushups" | "bicepCurls";
 
@@ -14,7 +14,7 @@ export interface ExerciseDefinition {
   label: string;
   /** Singular noun for copy like "Before your first squat". */
   noun: string;
-  createTracker: () => ExerciseTracker;
+  createTracker: (options?: TrackerOptions) => ExerciseTracker;
   /** One-line camera setup tip. */
   instructions: string;
   /** Which way the camera should see the body; drives the view badge. */

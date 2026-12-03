@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
+import type { PoseLandmarker } from "@mediapipe/tasks-vision";
+import { standingAngle } from "@/lib/calibration/calibrate";
+import { loadCalibration } from "@/lib/calibration/store";
+import { CAMERA_CONSTRAINTS, createPoseLandmarker } from "@/lib/pose/landmarker";
 import { POSE_CONNECTIONS } from "@/lib/pose/landmarks";
 import type { Landmark } from "@/lib/pose/angles";
 import { attemptOutcome, pushAttempt } from "@/lib/exercises/consistency";
@@ -79,9 +82,11 @@ export function usePoseSession(options: PoseSessionOptions = {}) {
   // Mirrors repLog synchronously, for handlers that run before React re-renders.
   const repLogRef = useRef<RepRecord[]>([]);
 
+  const newTracker = () => EXERCISES[exerciseRef.current].createTracker({ standingAngle: standingAngle(loadCalibration()) });
+
   /** The active exercise's tracker, created on first use. */
   const getTracker = () => {
-    trackerRef.current ??= EXERCISES[exerciseRef.current].createTracker();
+    trackerRef.current ??= newTracker();
     return trackerRef.current;
   };
 
@@ -256,53 +261,24 @@ export function usePoseSession(options: PoseSessionOptions = {}) {
   const startCamera = async () => {
     // Which step is running, so a failure can be tagged with where it happened.
     let stage: ErrorStage = "model_load";
-    let delegate: "GPU" | "CPU" = "GPU";
+    let delegate = "GPU" as "GPU" | "CPU";
     setErrorExercise(exerciseRef.current);
     try {
       setIsLoading(true);
       setError(null);
+      trackerRef.current = null; // a new session picks up the latest calibration
       resetExerciseData();
 
       if (!hasWebGL()) throw new Error(WEBGL_ERROR);
 
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
-      );
-
-      const modelAssetPath =
-        "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-
-      let landmarker: PoseLandmarker;
-      try {
-        landmarker = await PoseLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath, delegate: "GPU" },
-          runningMode: "VIDEO",
-          numPoses: 1,
-          minPoseDetectionConfidence: 0.5,
-          minPosePresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
-        });
-      } catch (gpuError) {
-        console.warn("GPU initialization failed. Trying CPU.", gpuError);
+      const landmarker = await createPoseLandmarker(() => {
         trackEvent("model_load_failed", { delegate: "GPU" });
         delegate = "CPU";
-        landmarker = await PoseLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath, delegate: "CPU" },
-          runningMode: "VIDEO",
-          numPoses: 1,
-        });
-      }
+      });
       landmarkerRef.current = landmarker;
 
       stage = "camera_permission";
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "user",
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      });
+      const stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
       streamRef.current = stream;
 
       // If no <video> is mounted yet, the callback ref attaches the stream on mount.
@@ -361,7 +337,7 @@ export function usePoseSession(options: PoseSessionOptions = {}) {
     if (id === exerciseRef.current) return;
     exerciseRef.current = id;
     setErrorExercise(id);
-    trackerRef.current = EXERCISES[id].createTracker();
+    trackerRef.current = newTracker();
     setExerciseId(id);
     resetExerciseData();
   };
