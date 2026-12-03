@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISE_IDS } from "../exercises/registry";
-import * as curl from "../exercises/bicepCurl";
-import * as squat from "../exercises/squat";
 import { PLAN_LIMITS, type PlanField } from "../session/plan";
 import { levelsFor, SAMPLE_WEEK } from "./plans";
-import { standingPose } from "./standingPose";
 
 describe("landing plans", () => {
   it("all fit the editor's limits", () => {
@@ -20,16 +17,5 @@ describe("landing plans", () => {
         expect((plan[field] - min) % step).toBe(0);
       }
     }
-  });
-});
-
-describe("landing demo reps", () => {
-  it("cover the range the squat tracker needs", () => {
-    expect(standingPose("squats", 0).angle).toBeGreaterThan(squat.TOP_ANGLE);
-    expect(standingPose("squats", 1).angle).toBeLessThan(squat.BOTTOM_ANGLE);
-  });
-  it("cover the range the curl tracker needs", () => {
-    expect(standingPose("bicepCurls", 0).angle).toBeGreaterThan(curl.EXTENDED_ANGLE);
-    expect(standingPose("bicepCurls", 1).angle).toBeLessThan(curl.TOP_ANGLE);
   });
 });

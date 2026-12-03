@@ -77,47 +77,8 @@
   }
 }
 
-/* Illustration colors: the athletes and muscle figures. */
+/* Illustration colors. */
 :root {
-  --art-skin-light: #e6b48b;
-  --art-skin-glow: #efc19b;
-  --art-skin: #c58860;
-  --art-skin-mid: #b67a55;
-  --art-skin-foot: #b0744f;
-  --art-skin-shade: #995f41;
-  --art-skin-low: #85503a;
-  --art-skin-dark: #5c3426;
-  --art-shorts-light: #4b5160;
-  --art-shorts: #23262f;
-  --art-shorts-dark: #101218;
-  --art-shorts-band: #0b0d12;
-  --art-shade: #43231a;
-  --art-rim: #eaffb0;
-  --art-rim-glow: #d4ff4f;
-  --art-rim-halo: #a8d62a;
-  --art-muscle-light: #ff9a5c;
-  --art-muscle: #f26522;
-  --art-muscle-dark: #b93d0b;
-  --art-muscle-line: #7c2d12;
-  /* Push-up athlete */
-  --ath-skin-glow: #f3c9a5;
-  --ath-skin-light: #dfa67c;
-  --ath-skin: #c58860;
-  --ath-skin-shade: #995f41;
-  --ath-skin-dark: #5c3426;
-  --ath-line: #43231a;
-  --ath-top-light: #5b6270;
-  --ath-top: #353b48;
-  --ath-top-dark: #1c2029;
-  --ath-sock: #eef1f5;
-  --ath-shoe-light: #596376;
-  --ath-shoe: #2a303c;
-  --ath-sole: #e6eaf0;
-  --art-mat: #343946;
-  --art-mat-edge: #191c24;
-  --art-figure: #d5dae2;
-  --art-figure-idle: #6b7280;
-  --art-scene: #20252e;
   /* Food page plate */
   --plate-wood: #b98a5c;
   --plate-grain: #a27547;
