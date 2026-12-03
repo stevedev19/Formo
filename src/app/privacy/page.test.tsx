@@ -17,7 +17,7 @@ describe("privacy page", () => {
     vi.stubGlobal("XMLHttpRequest", blocked);
     render(<PrivacyPage />);
     expect(screen.getByText(/movement feedback, not medical advice\./)).toBeTruthy();
-    expect(screen.getByText("Your video stays in your browser")).toBeTruthy();
+    expect(screen.getByText("Your workout video stays in your browser")).toBeTruthy();
     expect(screen.getByText(/only receive event names and counts/)).toBeTruthy();
     expect(blocked).not.toHaveBeenCalled();
   });

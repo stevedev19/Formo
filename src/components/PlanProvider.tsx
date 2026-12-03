@@ -12,6 +12,10 @@ interface PlanContextValue {
   setPlan: (plan: SetPlan) => void;
   selectExercise: (id: ExerciseId) => void;
   /** Call from a Start button: the next visit to /workout starts the camera right away. */
+  /** What the header's exercise tabs call. */
+  selectFromTabs: (id: ExerciseId) => void;
+  /** A page handles the header's tabs while it's shown. Pass null when it goes away. */
+  setTabHandler: (handler: ((id: ExerciseId) => void) | null) => void;
   requestStart: () => void;
   /** True once after requestStart(). A direct visit to /workout never turns the camera on by itself. */
   consumeStart: () => boolean;
@@ -27,10 +31,17 @@ export default function PlanProvider({ children }: { children: ReactNode }) {
     bicepCurls: defaultPlan("bicepCurls"),
   }));
   const startRequested = useRef(false);
+  const tabHandler = useRef<((id: ExerciseId) => void) | null>(null);
 
   const setPlan = useCallback((plan: SetPlan) => {
     setPlans((all) => ({ ...all, [plan.exercise]: plan }));
     setExerciseId(plan.exercise);
+  }, []);
+  const setTabHandler = useCallback((handler: ((id: ExerciseId) => void) | null) => {
+    tabHandler.current = handler;
+  }, []);
+  const selectFromTabs = useCallback((id: ExerciseId) => {
+    (tabHandler.current ?? setExerciseId)(id);
   }, []);
   const requestStart = useCallback(() => {
     startRequested.current = true;
@@ -42,8 +53,8 @@ export default function PlanProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ exerciseId, plan: plans[exerciseId], setPlan, selectExercise: setExerciseId, requestStart, consumeStart }),
-    [exerciseId, plans, setPlan, requestStart, consumeStart],
+    () => ({ exerciseId, plan: plans[exerciseId], setPlan, selectExercise: setExerciseId, selectFromTabs, setTabHandler, requestStart, consumeStart }),
+    [exerciseId, plans, setPlan, selectFromTabs, setTabHandler, requestStart, consumeStart],
   );
   return <PlanContext value={value}>{children}</PlanContext>;
 }

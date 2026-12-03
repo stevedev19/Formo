@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BUTTON_PRIMARY } from "@/components/ui";
+import { BUTTON_PRIMARY, H1, PAGE_TOP } from "@/components/ui";
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8">
       <h2 className="text-xl font-bold tracking-tight">{title}</h2>
-      <div className="mt-2 space-y-3 text-lg leading-normal text-zinc-600 dark:text-zinc-300">{children}</div>
+      <div className="mt-2 space-y-3 text-lg leading-normal text-text-muted dark:text-zinc-300">{children}</div>
     </section>
   );
 }
@@ -14,14 +14,14 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 // Keep in sync with docs/privacy.md.
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16 pt-6 md:px-6">
-      <h1 className="text-4xl font-extrabold tracking-tight">Privacy</h1>
-      <p className="mt-3 text-lg font-semibold">FitVision AI gives movement feedback, not medical advice.</p>
+    <main className={`mx-auto w-full max-w-2xl flex-1 px-4 pb-16 md:px-6 ${PAGE_TOP}`}>
+      <h1 className={`${H1}`}>Privacy</h1>
+      <p className="mt-3 text-lg font-semibold">Formo gives movement feedback, not medical advice.</p>
 
-      <Part title="Your video stays in your browser">
+      <Part title="Your workout video stays in your browser">
         <p>
-          Your camera is read on your device to find your joints. Video, images and body positions
-          are never uploaded or saved. The camera turns off when you end the workout or leave the page.
+          During a workout, your camera is read on your device to find your joints. Workout video, images
+          and body positions are never uploaded or saved. The camera turns off when you end the workout or leave the page.
         </p>
       </Part>
       <Part title="What is stored">
@@ -32,6 +32,10 @@ export default function PrivacyPage() {
         <p>
           Your food log, and your body weight if you enter it, stay in this browser until you remove them or
           clear this site&rsquo;s data. They are never sent to us or to analytics.
+        </p>
+        <p>
+          One cookie remembers that you have seen the introduction on your phone, so it isn&rsquo;t shown again. It holds
+          nothing else.
         </p>
       </Part>
       <Part title="What is sent">
@@ -49,6 +53,15 @@ export default function PrivacyPage() {
           also sends page speed timings. Neither includes video or body positions.
         </p>
         <p>Analytics and error reports are only sent when the site&rsquo;s operator has turned them on.</p>
+      </Part>
+      <Part title="Food photos">
+        <p>
+          The food scanner is the one feature that sends a picture, and only when you press &ldquo;Analyze
+          photo&rdquo;. The photo is made smaller, its location and other details are removed, and it goes
+          through our server to Anthropic&rsquo;s AI to guess the foods. We don&rsquo;t save it. Anthropic may keep
+          it for a limited time under its own policies. Keep people and private papers out of the picture.
+        </p>
+        <p>To prevent abuse, our server briefly remembers how many scans came from your IP address.</p>
       </Part>
       <Part title="Food search">
         <p>

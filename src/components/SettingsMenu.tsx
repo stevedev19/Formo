@@ -40,8 +40,8 @@ function Switch({
         role="switch"
         aria-checked={checked}
         onClick={onChange}
-        className={`relative mt-1 h-6 w-11 shrink-0 rounded-full transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-          checked ? "bg-brand" : "bg-zinc-300 dark:bg-white/15"
+        className={`relative mt-1 h-6 w-11 shrink-0 rounded-full transition-colors duration-150 focus-ring ${
+          checked ? "bg-brand-accent" : "bg-zinc-300 dark:bg-white/15"
         }`}
       >
         <span
@@ -91,7 +91,7 @@ export default function SettingsMenu({
         aria-expanded={open}
         aria-controls="settings-panel"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-ink transition-[translate,scale,box-shadow,background-color,border-color,color,opacity] duration-150 ease-out hover:shadow-md motion-safe:hover:-translate-y-px active:duration-100 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-white/10 dark:bg-white/5 dark:text-white"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-ink transition-[translate,scale,box-shadow,background-color,border-color,color,opacity] duration-150 ease-out hover:shadow-lift motion-safe:hover:-translate-y-px active:duration-100 motion-safe:active:scale-[0.98] focus-ring dark:border-white/8 dark:bg-white/5 dark:text-white"
       >
         <Settings2 aria-hidden="true" className="h-[18px] w-[18px]" />
       </button>
@@ -101,7 +101,7 @@ export default function SettingsMenu({
           id="settings-panel"
           role="group"
           aria-label="Settings"
-          className="absolute right-0 top-12 z-30 max-h-[calc(100dvh-112px)] w-80 max-w-[calc(100vw-32px)] divide-y overflow-y-auto divide-black/[0.06] rounded-2xl border border-black/[0.06] bg-white px-4 py-1 text-ink shadow-[0_12px_32px_rgba(16,24,40,0.16)] motion-safe:animate-feedback-in dark:divide-white/8 dark:border-white/10 dark:bg-surface dark:text-white dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+          className="absolute right-0 top-12 z-30 max-h-[calc(100dvh-112px)] w-80 max-w-[calc(100vw-32px)] divide-y overflow-y-auto divide-line rounded-button border border-line bg-white px-4 py-1 text-ink shadow-float motion-safe:animate-feedback-in dark:divide-white/8 dark:border-white/8 dark:bg-surface-raised dark:text-white "
         >
           <Switch
             id="setting-sound"
@@ -117,6 +117,8 @@ export default function SettingsMenu({
             checked={showTechnical}
             onChange={onToggleTechnical}
           />
+          {/* Phones are always dark */}
+          <div className="max-md:hidden">
           <Switch
             id="setting-theme"
             label="Dark theme"
@@ -124,13 +126,14 @@ export default function SettingsMenu({
             checked={darkTheme}
             onChange={onToggleTheme}
           />
+          </div>
           <WeightSetting />
           {/* New tab: leaving this page would end the workout. */}
           <a
             href="/privacy"
             target="_blank"
             rel="noopener"
-            className="block rounded py-3 text-base font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="block rounded py-3 text-base font-semibold underline underline-offset-4 focus-ring"
           >
             Privacy <span className="sr-only">(opens in a new tab)</span>
           </a>

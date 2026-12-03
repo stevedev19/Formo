@@ -32,11 +32,11 @@ export default function FoodResultRow({ food, onAdd }: { food: FoodResult; onAdd
   };
 
   return (
-    <li className="border-b border-black/[0.06] py-4 last:border-0 dark:border-white/8">
+    <li className="border-b border-line py-4 last:border-0 dark:border-white/8">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="break-words text-base font-semibold">{food.description}</p>
-          <p className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm tabular-nums text-text-muted dark:text-zinc-400">
             Per 100 g: {Math.round(food.kcalPer100g)} kcal · {food.proteinPer100g} g protein · {food.carbsPer100g} g carbs · {food.fatPer100g} g fat
           </p>
         </div>
@@ -66,13 +66,13 @@ export default function FoodResultRow({ food, onAdd }: { food: FoodResult; onAdd
               defaultValue={100}
               aria-invalid={invalid}
               aria-describedby={invalid ? `${id}-error` : undefined}
-              className="mt-1 min-h-12 w-28 rounded-xl border border-zinc-500 bg-white px-3 text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-white/5"
+              className="mt-1 min-h-12 w-28 rounded-xl border border-zinc-500 bg-white px-3 text-base tabular-nums focus-ring dark:bg-white/5"
             />
           </div>
           <button type="submit" className={BUTTON_PRIMARY}>Add to log</button>
           <button type="button" onClick={close} className={BUTTON_QUIET}>Cancel</button>
         </div>
-        {invalid && <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-warn-text dark:text-amber-300">Enter how many grams you had, such as 100.</p>}
+        {invalid && <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-semibold">Enter how many grams you had, such as 100.</p>}
       </form>
     </li>
   );

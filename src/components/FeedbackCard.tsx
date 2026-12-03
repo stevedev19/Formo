@@ -30,10 +30,10 @@ export default function FeedbackCard({
   const toast = variant === "toast";
 
   const surface = toast
-    ? "border-white/10 bg-surface/95 text-white shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-sm"
+    ? "border-white/10 bg-surface-raised text-white shadow-float"
     : good
-      ? "border-good-border bg-good-bg text-good-title dark:border-white/8 dark:bg-surface dark:text-white"
-      : "border-warn-border/60 bg-warn-bg text-warn-text dark:border-white/8 dark:bg-surface dark:text-white";
+      ? "border-good-border bg-good-bg text-good-title dark:border-white/8 dark:bg-surface-raised dark:text-white"
+      : "border-warn-border/60 bg-warn-bg text-warn-text dark:border-white/8 dark:bg-surface-raised dark:text-white";
 
   const captionColor = toast
     ? "text-zinc-400"
@@ -45,11 +45,11 @@ export default function FeedbackCard({
     <div
       role={toast ? undefined : "status"}
       aria-hidden={toast ? true : undefined}
-      className={`relative overflow-hidden rounded-2xl border py-3.5 pl-5 pr-4 ${surface} ${className}`}
+      className={`relative overflow-hidden rounded-button border py-3.5 pl-5 pr-4 ${surface} ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-1 ${good ? "bg-brand" : "bg-warn-border"}`}
+        className={`absolute inset-y-0 left-0 w-1 ${good ? "bg-brand-accent" : "bg-warn-border"}`}
       />
       <p className="text-base font-semibold leading-normal">{cue}</p>
       {showTechnical && cue !== feedback && (

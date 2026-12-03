@@ -54,21 +54,21 @@ export default function CameraPanel({
 
   return (
     <div className={`relative ${className}`}>
-      {/* Glow layers sit outside the clipped card so the outer glow shows. Only
+      {/* State rings sit outside the clipped card so they show. Only
           their opacity animates; the video and canvas are never animated. */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 rounded-[20px] shadow-[0_0_0_1px_rgba(34,197,94,0.45),0_0_20px_2px_rgba(34,197,94,0.18)] transition-opacity duration-200 ease-out motion-reduce:duration-150 ${
+        className={`pointer-events-none absolute inset-0 rounded-card ring-2 ring-brand-accent transition-opacity duration-200 ease-out motion-reduce:duration-150 ${
           glow === "moving" ? "opacity-100" : "opacity-0"
         }`}
       />
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 rounded-[20px] shadow-[0_0_0_1px_#f59e0b] transition-opacity duration-200 ease-out motion-reduce:duration-150 ${
+        className={`pointer-events-none absolute inset-0 rounded-card ring-2 ring-correction transition-opacity duration-200 ease-out motion-reduce:duration-150 ${
           glow === "lost" ? "opacity-100" : "opacity-0"
         }`}
       />
-      <div className="absolute inset-0 overflow-hidden rounded-[20px] bg-camera ring-1 ring-black/5 dark:ring-white/8">
+      <div className="absolute inset-0 overflow-hidden rounded-card bg-camera border border-white/8">
         <video
           ref={videoRef}
           autoPlay
@@ -85,13 +85,13 @@ export default function CameraPanel({
           {tracking ? (
             <div className={`${BADGE} border border-white/10 bg-black/55 text-white`}>
               <span aria-hidden="true" className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-brand motion-safe:animate-soft-pulse" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-brand-accent motion-safe:animate-soft-pulse" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-accent" />
               </span>
               {trackingLabel}
             </div>
           ) : (
-            <div className={`${BADGE} bg-amber-400 text-amber-950`}>
+            <div className={`${BADGE} bg-correction text-surface-base`}>
               <TriangleAlert aria-hidden="true" className="h-4 w-4" strokeWidth={2.25} />
               Step back
             </div>
@@ -105,7 +105,7 @@ export default function CameraPanel({
         </div>
 
         {overlay !== null && (
-          <div className="absolute inset-0 flex items-center justify-center bg-night/60 backdrop-blur-[2px]">
+          <div className="absolute inset-0 flex items-center justify-center bg-surface-base/60 backdrop-blur-[2px]">
             <p className="rounded-full bg-white px-5 py-2 text-base font-semibold text-ink">
               {overlay}
             </p>

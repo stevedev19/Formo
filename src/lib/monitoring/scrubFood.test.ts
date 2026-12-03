@@ -22,6 +22,14 @@ describe("food names in Sentry data", () => {
     expect(JSON.stringify(sentryOptions.beforeSend(LEAKS()))).not.toMatch(/banana/i);
     expect(JSON.stringify(sentryOptions.beforeSendSpan(LEAKS()))).not.toMatch(/banana/i);
   });
+  it("drops photo bodies and AI inputs, and turns their collection off", () => {
+    const event = scrubFood({
+      request: { method: "POST", data: "PHOTO" },
+      attributes: { "http.request.body.data": "PHOTO", "gen_ai.input.messages": "PHOTO", "gen_ai.request.model": "m", "gen_ai.usage.output_tokens": 5 },
+    });
+    expect(event).toEqual({ request: { method: "POST" }, attributes: { "gen_ai.request.model": "m", "gen_ai.usage.output_tokens": 5 } });
+    expect(sentryOptions.dataCollection).toMatchObject({ httpBodies: [], userInfo: false, stackFrameVariables: false, genAI: { inputs: false, outputs: false } });
+  });
   it("leaves other data alone", () => {
     const event = { message: "WebGL lost", tags: { stage: "ui" }, count: 2, none: null };
     expect(scrubFood(structuredClone(event))).toEqual(event);

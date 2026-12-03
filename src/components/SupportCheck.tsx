@@ -18,7 +18,7 @@ export default function SupportCheck() {
       >
         Check again
       </button>
-      <p role="status" className="mt-3 min-h-6 text-zinc-600 dark:text-zinc-300">
+      <p role="status" className="mt-3 min-h-6 text-text-muted dark:text-zinc-300">
         {failed && "Still missing. Try opening this page in Chrome."}
       </p>
     </div>

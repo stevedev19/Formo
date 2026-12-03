@@ -93,7 +93,7 @@ function RestCountdown({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#e5e7eb"
+          stroke="var(--color-track)"
           strokeWidth={RING_STROKE}
         />
         <circle
@@ -101,7 +101,7 @@ function RestCountdown({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#22c55e"
+          stroke="var(--color-brand-accent)"
           strokeWidth={RING_STROKE}
           strokeLinecap="round"
           strokeDasharray={length}
@@ -200,7 +200,7 @@ export default function StatsPanel({
     />
   );
   const target = (
-    <span className="ml-1 text-lg font-semibold text-zinc-400 dark:text-zinc-500">
+    <span className="ml-1 text-lg font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">
       / {repsTarget}
     </span>
   );
@@ -209,7 +209,7 @@ export default function StatsPanel({
     return (
       <section
         aria-label="Workout stats"
-        className="relative z-10 -mt-6 flex flex-col gap-4 rounded-t-3xl border border-black/[0.06] bg-white p-5 shadow-[0_-8px_24px_rgba(16,24,40,0.06)] dark:border-white/8 dark:bg-surface md:hidden short:mt-0 short:flex short:min-h-0 short:gap-2 short:rounded-[20px] short:p-3"
+        className="relative z-10 -mt-6 flex flex-col gap-4 rounded-t-3xl border border-line bg-white p-5 shadow-soft dark:border-white/8 dark:bg-surface-raised md:hidden short:mt-0 short:flex short:min-h-0 short:gap-2 short:rounded-card short:p-3"
       >
         {rest ? (
           <div className="flex items-center justify-between gap-3 motion-safe:animate-feedback-in">
@@ -231,7 +231,7 @@ export default function StatsPanel({
             <div>
               <h2 className={LABEL}>Reps</h2>
               <p className="mt-1">
-                <RepNumber reps={reps} className="text-[72px] short:text-[48px]" />
+                <RepNumber reps={reps} className="text-[72px] max-md:text-brand-accent short:text-[48px]" />
                 {target}
               </p>
             </div>
@@ -245,7 +245,7 @@ export default function StatsPanel({
         )}
         <div className="short:min-h-0 short:flex-1 short:overflow-y-auto">{feedbackCard}</div>
         {/* Stays on screen when the phone is too short for the whole sheet */}
-        {buttons("sticky bottom-0 z-10 -mx-5 -mb-5 bg-white px-5 pb-5 pt-2 dark:bg-surface short:static short:mx-0 short:mb-0 short:p-0")}
+        {buttons("sticky bottom-0 z-10 -mx-5 -mb-5 bg-white px-5 pb-5 pt-2 dark:bg-surface-raised short:static short:mx-0 short:mb-0 short:p-0")}
       </section>
     );
   }
@@ -264,7 +264,7 @@ export default function StatsPanel({
             <RestCountdown rest={rest} size={160} className="text-[44px]" />
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <p className="text-base text-zinc-600 tabular-nums dark:text-zinc-400">
+            <p className="text-base text-text-muted tabular-nums dark:text-zinc-400">
               Next set: {rest.nextSet} of {rest.setsTarget}
             </p>
             <button type="button" onClick={rest.onSkip} className={`${BUTTON_QUIET} py-2.5`}>
@@ -276,7 +276,7 @@ export default function StatsPanel({
         <section className={`${CARD} px-6 pb-6 pt-5`}>
           <h2 className={LABEL}>Reps</h2>
           <p className="mt-2">
-            <RepNumber reps={reps} className="text-[128px] [@media(max-height:800px)]:text-[96px]" />
+            <RepNumber reps={reps} className="text-[128px] [@media(max-height:790px)]:text-[96px]" />
             {target}
           </p>
         </section>
@@ -319,7 +319,7 @@ export default function StatsPanel({
             className="mt-3 h-3 overflow-hidden rounded-full bg-track dark:bg-white/10"
           >
             <div
-              className="h-full rounded-full bg-brand motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
+              className="h-full rounded-full bg-brand-accent motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
               style={{ width: `${consistency}%` }}
             />
           </div>

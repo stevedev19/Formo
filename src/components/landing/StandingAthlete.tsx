@@ -29,7 +29,7 @@ const bones = (p: StandingPose) =>
   [p.ankle, p.knee, p.hip, p.shoulder, p.elbow, p.wrist].map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ");
 
 const LINE = { fill: "none", strokeLinecap: "round" } as const;
-const SHADE = { ...LINE, stroke: "#2b3140", strokeOpacity: 0.28, strokeWidth: 3.5 };
+const SHADE = { ...LINE, stroke: "var(--art-shade)", strokeOpacity: 0.28, strokeWidth: 3.5 };
 
 /** Animated side-view athlete for squats and curls, with pose tracking drawn on top. */
 export default function StandingAthlete({
@@ -74,27 +74,27 @@ export default function StandingAthlete({
     <svg ref={ref} viewBox="0 0 400 600" overflow="visible" className={className} role="img" aria-label={`Illustration of an athlete doing ${EXERCISES[exercise].label.toLowerCase()} with the working muscle highlighted and pose tracking`}>
       <defs>
         <linearGradient id="st-skin" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f4f7fb" />
-          <stop offset=".35" stopColor="#c6ccd6" />
-          <stop offset=".75" stopColor="#8b93a1" />
-          <stop offset="1" stopColor="#565e6c" />
+          <stop offset="0" stopColor="var(--art-skin-light)" />
+          <stop offset=".35" stopColor="var(--art-skin)" />
+          <stop offset=".75" stopColor="var(--art-skin-shade)" />
+          <stop offset="1" stopColor="var(--art-skin-dark)" />
         </linearGradient>
         <linearGradient id="st-leg" x1="0" y1="-40" x2="0" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f4f7fb" />
-          <stop offset=".35" stopColor="#c6ccd6" />
-          <stop offset=".75" stopColor="#8b93a1" />
-          <stop offset="1" stopColor="#565e6c" />
+          <stop offset="0" stopColor="var(--art-skin-light)" />
+          <stop offset=".35" stopColor="var(--art-skin)" />
+          <stop offset=".75" stopColor="var(--art-skin-shade)" />
+          <stop offset="1" stopColor="var(--art-skin-dark)" />
         </linearGradient>
         <linearGradient id="st-shorts" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4b5160" />
-          <stop offset=".35" stopColor="#23262f" />
-          <stop offset="1" stopColor="#101218" />
+          <stop offset="0" stopColor="var(--art-shorts-light)" />
+          <stop offset=".35" stopColor="var(--art-shorts)" />
+          <stop offset="1" stopColor="var(--art-shorts-dark)" />
         </linearGradient>
         <linearGradient id="st-muscle" x1="0" y1="-40" x2="0" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ff9a5c" /><stop offset=".5" stopColor="#f26522" /><stop offset="1" stopColor="#b93d0b" />
+          <stop offset="0" stopColor="var(--art-muscle-light)" /><stop offset=".5" stopColor="var(--art-muscle)" /><stop offset="1" stopColor="var(--art-muscle-dark)" />
         </linearGradient>
       </defs>
-      <ellipse cx="205" cy="570" rx="130" ry="11" fill="#000" opacity=".35" />
+      <ellipse cx="205" cy="570" rx="130" ry="11" fill="black" opacity=".35" />
 
       <g transform="translate(26 -6)" style={{ filter: "brightness(.55)" }}>
         <Foot />
@@ -106,7 +106,7 @@ export default function StandingAthlete({
       <Foot />
       {leg}
       <g data-part="head" transform={t.head}>
-        <path d="M-24 18 L-26 80 L22 84 L18 24Z" fill="#8b93a1" />
+        <path d="M-24 18 L-26 80 L22 84 L18 24Z" fill="var(--art-skin-shade)" />
         <path d="M-36 -8 C-38 -44 -12 -57 8 -55 C34 -52 44 -28 42 -4 C40 22 24 40 6 38 C-16 34 -34 20 -36 -8Z" fill="url(#st-skin)" />
         <Rim d="M-30 22 C-40 -4 -38 -32 -18 -47 C-4 -57 14 -57 26 -48" />
       </g>
@@ -118,40 +118,40 @@ export default function StandingAthlete({
       {exercise === "squats" && (
         <g data-part="thigh" transform={t.thigh}>
           <path d="M-8 18 C-2 4 30 0 62 2 L60 38 C34 34 8 30 -8 18Z" fill="url(#st-muscle)" />
-          <path d="M6 20 C26 14 44 14 60 16 M10 25 C28 25 44 28 58 30" stroke="#7c2d12" strokeOpacity=".4" strokeWidth="2" {...LINE} />
+          <path d="M6 20 C26 14 44 14 60 16 M10 25 C28 25 44 28 58 30" stroke="var(--art-muscle-line)" strokeOpacity=".4" strokeWidth="2" {...LINE} />
         </g>
       )}
       {/* Shorts: hips on the torso, leg on the thigh */}
       <g data-part="thigh" transform={t.thigh}>
         <path d="M50 -44 C86 -54 130 -54 152 -42 C170 -24 170 20 150 38 C120 50 84 50 52 42 C44 14 44 -16 50 -44Z" fill="url(#st-shorts)" />
-        <path d="M62 -34 C70 -10 70 14 66 36 M120 -40 C106 -20 104 0 108 22" stroke="#fff" strokeOpacity=".08" strokeWidth="4" {...LINE} />
+        <path d="M62 -34 C70 -10 70 14 66 36 M120 -40 C106 -20 104 0 108 22" stroke="white" strokeOpacity=".08" strokeWidth="4" {...LINE} />
       </g>
       <g data-part="torso" transform={t.torso}>
-        <path d="M0 -40 C10 -40 18 -38 26 -37 L26 37 C18 39 8 40 0 40 C-50 40 -50 -40 0 -40Z" fill="#23262f" />
-        <path d="M18 -38 L30 -36 L30 36 L18 38Z" fill="#0b0d12" />
+        <path d="M0 -40 C10 -40 18 -38 26 -37 L26 37 C18 39 8 40 0 40 C-50 40 -50 -40 0 -40Z" fill="var(--art-shorts)" />
+        <path d="M18 -38 L30 -36 L30 36 L18 38Z" fill="var(--art-shorts-band)" />
       </g>
       <g data-part="upper" transform={t.upper}><UpperArm highlight={exercise === "bicepCurls"} /></g>
       <g data-part="fore" transform={t.fore}><Forearm /></g>
       {exercise === "bicepCurls" && (
         <g data-part="weight" transform={t.weight}>
-          <rect x="-40" y="-25" width="18" height="50" rx="8" fill="#111827" />
-          <rect x="22" y="-25" width="18" height="50" rx="8" fill="#111827" />
-          <rect x="-26" y="-6" width="52" height="12" rx="5" fill="#6b7280" />
-          <rect x="-16" y="-14" width="32" height="28" rx="11" fill="#b6bdc8" />
+          <rect x="-40" y="-25" width="18" height="50" rx="8" fill="var(--color-surface-raised)" />
+          <rect x="22" y="-25" width="18" height="50" rx="8" fill="var(--color-surface-raised)" />
+          <rect x="-26" y="-6" width="52" height="12" rx="5" fill="var(--art-figure-idle)" />
+          <rect x="-16" y="-14" width="32" height="28" rx="11" fill="var(--art-skin-mid)" />
         </g>
       )}
 
       <g aria-hidden="true">
-        <polyline data-part="bones" points={bones(rest)} stroke="#4ade80" strokeWidth="3" strokeLinejoin="round" {...LINE} />
+        <polyline data-part="bones" points={bones(rest)} stroke="var(--color-brand-accent)" strokeWidth="3" strokeLinejoin="round" {...LINE} />
         {(["j0", "j1", "j2", "j3", "j4", "j5"] as const).map((j) => (
           <g key={j} data-part={j} transform={t[j]}>
-            <circle r="11" fill="#22c55e" opacity=".3" />
-            <circle r="5" fill="#fff" stroke="#22c55e" strokeWidth="2" />
+            <circle r="11" fill="var(--color-brand-accent)" opacity=".3" />
+            <circle r="5" fill="white" stroke="var(--color-brand-accent)" strokeWidth="2" />
           </g>
         ))}
         <g data-part="angle" transform={t.angle}>
-          <rect width="72" height="38" rx="19" fill="#052e16" fillOpacity=".85" stroke="#4ade80" strokeWidth="2" />
-          <text data-part="angle-text" x="38" y="26" textAnchor="middle" fontSize="20" fontWeight="600" fill="#fff">{Math.round(rest.angle)}°</text>
+          <rect width="72" height="38" rx="19" fill="var(--color-brand-ink)" fillOpacity=".85" stroke="var(--color-brand-accent)" strokeWidth="2" />
+          <text data-part="angle-text" x="38" y="26" textAnchor="middle" fontSize="20" fontWeight="600" fill="white">{Math.round(rest.angle)}°</text>
         </g>
       </g>
     </svg>
@@ -162,16 +162,16 @@ export default function StandingAthlete({
 function Rim({ d }: { d: string }) {
   return (
     <g strokeLinejoin="round" {...LINE}>
-      <path d={d} stroke="#6d6bff" strokeOpacity=".22" strokeWidth="13" />
-      <path d={d} stroke="#8b8aff" strokeOpacity=".45" strokeWidth="6" />
-      <path d={d} stroke="#dfe3ff" strokeWidth="2.5" />
+      <path d={d} stroke="var(--art-rim-halo)" strokeOpacity=".22" strokeWidth="13" />
+      <path d={d} stroke="var(--art-rim-glow)" strokeOpacity=".45" strokeWidth="6" />
+      <path d={d} stroke="var(--art-rim)" strokeWidth="2.5" />
     </g>
   );
 }
 function Foot() {
   return (
     <g>
-      <path d="M172 508 L212 512 C218 530 240 544 264 552 C278 557 280 566 274 572 L170 572 C158 564 160 530 172 508Z" fill="#aab1bd" />
+      <path d="M172 508 L212 512 C218 530 240 544 264 552 C278 557 280 566 274 572 L170 572 C158 564 160 530 172 508Z" fill="var(--art-skin-foot)" />
       <path d="M180 556 C204 562 232 560 258 562 M250 556 L254 570" {...SHADE} />
     </g>
   );
@@ -185,7 +185,7 @@ function UpperArm({ highlight = false }: { highlight?: boolean }) {
       {highlight && (
         <>
           <path d="M18 -24 C42 -30 72 -22 90 -12 C92 -4 80 0 60 1 C40 0 22 -8 18 -24Z" fill="url(#st-muscle)" />
-          <path d="M28 -18 C50 -20 68 -14 82 -8 M34 -11 C52 -10 66 -8 78 -5" stroke="#7c2d12" strokeOpacity=".4" strokeWidth="2" {...LINE} />
+          <path d="M28 -18 C50 -20 68 -14 82 -8 M34 -11 C52 -10 66 -8 78 -5" stroke="var(--art-muscle-line)" strokeOpacity=".4" strokeWidth="2" {...LINE} />
         </>
       )}
     </>

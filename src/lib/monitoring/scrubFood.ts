@@ -4,10 +4,17 @@
  */
 const SEARCH_URL = /(\/api\/food\/search)\?[^\s"'<>]*/g;
 const LABEL_ATTRIBUTE = /\[(?:aria-label|title|alt)=(?:"[^"]*"?|[^\]]*)\]?/g;
-const QUERY_KEY = /^(?:url\.query|http\.query|query_string|http\.request\.query)$/;
+const PRIVATE_KEY =
+  /^(?:url\.query|http\.query|query_string|http\.request\.query|http\.(?:request|response)\.body(?:\.data)?|gen_ai\..*(?:messages|prompt|instructions|text|input|output))$/;
 const MAX_DEPTH = 10;
 
 const scrubText = (text: string) => text.replace(SEARCH_URL, "$1").replace(LABEL_ATTRIBUTE, "");
+
+/** Removes a captured request body (it could be a photo). Keeps the rest of the request. */
+function dropBody(request: unknown): false {
+  if (typeof request === "object" && request !== null) delete (request as Record<string, unknown>).data;
+  return false;
+}
 
 /** Cleans a Sentry event, breadcrumb or span in place and returns it. */
 export function scrubFood<T>(value: T, depth = 0): T {
@@ -15,7 +22,7 @@ export function scrubFood<T>(value: T, depth = 0): T {
   if (value === null || typeof value !== "object" || depth > MAX_DEPTH) return value;
   const record = value as Record<string, unknown>;
   for (const key of Object.keys(record)) {
-    if (QUERY_KEY.test(key)) {
+    if (PRIVATE_KEY.test(key) || (key === "request" && dropBody(record[key]))) {
       delete record[key];
       continue;
     }

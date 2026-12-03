@@ -7,11 +7,6 @@ import { useDemoLoop } from "@/hooks/useDemoLoop";
 import type { ExerciseId } from "@/lib/exercises/registry";
 import { pushupPose, repDepth } from "@/lib/landing/pushupPose";
 
-/** Dark studio background the athletes stand on. */
-export const SCENE =
-  "bg-[radial-gradient(80%_40%_at_50%_70%,rgba(148,163,184,0.22),transparent),linear-gradient(180deg,#20252e,#262c36_55%,#383d47_78%,#2c3038)] text-white";
-export const GLASS = "rounded-xl border border-white/25 bg-black/30 backdrop-blur-md";
-
 type DemoProps = { exercise: ExerciseId; playing: boolean; className?: string };
 
 /** The animated athlete for an exercise. */

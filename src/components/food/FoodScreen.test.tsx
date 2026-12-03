@@ -67,6 +67,29 @@ describe("food page", () => {
     expect(screen.getByText(/doctor or dietitian/)).toBeTruthy();
   });
 
+  it("searches from a quick search", async () => {
+    render(<FoodScreen />);
+    fireEvent.click(screen.getByRole("button", { name: "Search avocado" }));
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/food/search?query=avocado");
+    await screen.findByRole("button", { name: "Add Banana, raw" });
+  });
+
+  it("puts totals, search and logged foods before the decorative image", () => {
+    render(<FoodScreen />);
+    const image = screen.getByTestId("food-image");
+    const order = [
+      screen.getByRole("region", { name: /estimated total/ }),
+      screen.getByRole("region", { name: "Add a food" }),
+      screen.getByRole("region", { name: "Logged foods" }),
+      image,
+    ];
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(image.getAttribute("aria-hidden")).toBe("true");
+    expect(image.querySelector("button, a, input")).toBeNull();
+  });
+
   it("keeps days separate", async () => {
     render(<FoodScreen />);
     await logBanana();

@@ -45,7 +45,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDefinition> = {
     restState: "STANDING",
     silentAbortStates: [],
     steps: [
-      { title: "Place your laptop to the side.", body: "Put it on a table about hip height, facing sideways." },
+      { title: "Place your phone or laptop to the side.", body: "Put it on a table about hip height, facing sideways." },
       { title: "Stand about 2 metres away.", body: "Your head to ankles should fit in the frame." },
       { title: "When the workout opens, check the Legs visible badge.", body: "It turns green once hips, knees and ankles are tracked." },
       { title: "Do one slow squat to warm up.", body: "The coach counts reps once you have started." },
@@ -62,7 +62,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDefinition> = {
     restState: "UP",
     silentAbortStates: ["DOWN"],
     steps: [
-      { title: "Put your laptop on the floor.", body: "Side-on to your mat, camera at floor level." },
+      { title: "Put your phone or laptop on the floor.", body: "Side-on to your mat, camera at floor level." },
       { title: "Set up about 2 metres away.", body: "Shoulders to ankles should fit in the frame." },
       { title: "When the workout opens, check the Body visible badge.", body: "It turns green once shoulders, elbows and wrists are tracked." },
       { title: "Do one slow push-up to warm up.", body: "The coach counts reps once you have started." },
@@ -79,7 +79,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDefinition> = {
     restState: "EXTENDED",
     silentAbortStates: ["CURLING"],
     steps: [
-      { title: "Face the camera.", body: "Put your laptop at chest height, about 1.5 metres away." },
+      { title: "Face the camera.", body: "Put your phone or laptop at chest height, about 1.5 metres away." },
       { title: "Hold the weight at your side.", body: "Keep one arm fully in frame, elbow tucked in." },
       { title: "When the workout opens, check the Arm visible badge.", body: "It turns green once shoulder, elbow and wrist are tracked." },
       { title: "Do one slow curl to warm up.", body: "The coach counts reps once you have started." },

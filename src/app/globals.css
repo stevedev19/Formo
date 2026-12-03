@@ -1,7 +1,15 @@
 @import "tailwindcss";
 
 /* Dark mode is class-based so each screen can pick its own default. */
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+  &:where(.dark, .dark *):not(:where(.light, .light *)) {
+    @slot;
+  }
+  /* The phone version is always dark. */
+  @media (width < 48rem) {
+    @slot;
+  }
+}
 
 /* A phone on its side: too short for the stacked or desktop workout layout. */
 @custom-variant short (@media (orientation: landscape) and (max-height: 540px));
@@ -10,17 +18,21 @@
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-/* FitVision AI design tokens (exact hex values from the design spec). */
-@theme {
+/* Formo design tokens (exact hex values from the design spec). */
+@theme static {
   --color-canvas: #f6f8f6;
-  --color-night: #0b0f14;
-  --color-surface: #111827;
-  --color-ink: #111827;
+  --color-surface-base: #0d1017;
+  --color-surface-raised: #1a1d27;
+  --color-ink: #12140f;
   --color-camera: #0f172a;
-  --color-muted: #4b5563;
+  --color-text-muted: #4b5563;
+  --color-text-muted-dark: #a1a1aa;
   --color-track: #e5e7eb;
-  --color-brand: #22c55e;
-  --color-brand-ink: #052e16;
+  --color-green-400: #d4ff4f;
+  --color-brand-accent: #d4ff4f;
+  --color-brand-hover: #c1ec3c;
+  --color-brand-deep: #4d6600; /* lime text on light surfaces */
+  --color-brand-ink: #12140f;
   --color-good-bg: #ecfdf5;
   --color-good-border: #86efac;
   --color-good-title: #065f46;
@@ -28,6 +40,15 @@
   --color-warn-bg: #fffbeb;
   --color-warn-border: #f59e0b;
   --color-warn-text: #78350f;
+
+  --color-line: rgb(17 24 39 / 0.06);
+  --color-correction: #f59e0b;
+
+  --radius-card: 20px;
+  --radius-button: 14px;
+  --shadow-soft: 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lift: 0 4px 12px rgb(16 24 40 / 0.08);
+  --shadow-float: 0 8px 24px rgb(16 24 40 / 0.12);
 
   --animate-feedback-in: feedback-in 220ms ease-out;
   --animate-soft-pulse: soft-pulse 2s ease-out infinite;
@@ -53,6 +74,123 @@
       transform: scale(2.4);
       opacity: 0;
     }
+  }
+}
+
+/* Illustration colors: the athletes and muscle figures. */
+:root {
+  --art-skin-light: #e6b48b;
+  --art-skin-glow: #efc19b;
+  --art-skin: #c58860;
+  --art-skin-mid: #b67a55;
+  --art-skin-foot: #b0744f;
+  --art-skin-shade: #995f41;
+  --art-skin-low: #85503a;
+  --art-skin-dark: #5c3426;
+  --art-shorts-light: #4b5160;
+  --art-shorts: #23262f;
+  --art-shorts-dark: #101218;
+  --art-shorts-band: #0b0d12;
+  --art-shade: #43231a;
+  --art-rim: #eaffb0;
+  --art-rim-glow: #d4ff4f;
+  --art-rim-halo: #a8d62a;
+  --art-muscle-light: #ff9a5c;
+  --art-muscle: #f26522;
+  --art-muscle-dark: #b93d0b;
+  --art-muscle-line: #7c2d12;
+  /* Push-up athlete */
+  --ath-skin-glow: #f3c9a5;
+  --ath-skin-light: #dfa67c;
+  --ath-skin: #c58860;
+  --ath-skin-shade: #995f41;
+  --ath-skin-dark: #5c3426;
+  --ath-line: #43231a;
+  --ath-top-light: #5b6270;
+  --ath-top: #353b48;
+  --ath-top-dark: #1c2029;
+  --ath-sock: #eef1f5;
+  --ath-shoe-light: #596376;
+  --ath-shoe: #2a303c;
+  --ath-sole: #e6eaf0;
+  --art-mat: #343946;
+  --art-mat-edge: #191c24;
+  --art-figure: #d5dae2;
+  --art-figure-idle: #6b7280;
+  --art-scene: #20252e;
+  /* Food page plate */
+  --plate-wood: #b98a5c;
+  --plate-grain: #a27547;
+  --plate-glass: #dfe9d8;
+  --plate-smoothie: #8db255;
+  --plate-rim: #39434f;
+  --plate-well: #28313c;
+  --plate-crust: #9a5a2c;
+  --plate-bread: #e9cfa4;
+  --plate-avocado: #b7d35c;
+  --plate-herb: #3f7a2e;
+  --plate-mushroom: #efe3cf;
+  --plate-mushroom-edge: #8a6b4d;
+  --plate-tomato: #dc3b2b;
+  --plate-yolk: #f6c83f;
+  --hero-backdrop: radial-gradient(60% 70% at 70% 60%, #262b38, transparent 72%), linear-gradient(180deg, #12151d, #0d1017);
+  --hero-floor-light: none;
+  --studio-backdrop: linear-gradient(180deg, #2a2e3a, #171a23 75%);
+}
+
+/* Landing page accents. */
+.lp {
+  --lp-lime: #d4ff4f;
+  --lp-lime-deep: var(--color-brand-deep);
+  --lp-lime-text: linear-gradient(100deg, #f0ffc2 0%, #d4ff4f 45%, #b6e334 100%);
+  --lp-lime-fill: #d4ff4f;
+  --lp-panel: linear-gradient(155deg, #2a2e3a 0%, #1a1d27 60%, #12141b 100%);
+}
+/* Overscroll matches the dark page. */
+body:has(> .dark) {
+  background: var(--color-surface-base);
+}
+@media (width < 48rem) {
+  body {
+    color-scheme: dark;
+    --color-canvas: var(--color-surface-base);
+  }
+  /* Lime result card at the top of the summary. */
+  .m-hero {
+    border-radius: var(--radius-card);
+    background: var(--color-brand-accent);
+    color: var(--color-brand-ink);
+    padding: 2rem 1.25rem;
+    text-align: center;
+  }
+  .m-hero * {
+    color: inherit !important;
+  }
+}
+@utility lp-lime-text {
+  background-image: var(--lp-lime-text);
+  background-clip: text;
+  color: transparent;
+  @media (forced-colors: active) {
+    color: CanvasText;
+  }
+}
+
+/* Focus ring: green, with a dark (light on dark theme) line around it because green alone is too faint on white. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 2px var(--color-white), 0 0 0 4px var(--color-green-400), 0 0 0 5px var(--color-surface-raised) !important;
+  }
+  &:where(.dark, .dark *):not(:where(.light, .light *)):focus-visible {
+    box-shadow: 0 0 0 2px var(--color-surface-base), 0 0 0 4px var(--color-green-400) !important;
+  }
+}
+/* For elements whose clipped corners would cut off an outer ring. */
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: inset 0 0 0 2px var(--color-surface-base), inset 0 0 0 5px var(--color-green-400) !important;
   }
 }
 
@@ -104,6 +242,29 @@ body {
   to { stroke-dashoffset: var(--ring-length); }
 }
 
+/* Wordmark: entrance once (1.5s), then the o's keep morphing. */
+@keyframes fx-logo-rise {
+  from { opacity: 0; transform: translateY(48px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fx-logo-shape {
+  0%, 100% { rx: 36px; }
+  50% { rx: 8px; }
+}
+@keyframes fx-logo-live {
+  0%, 15%, 85%, 100% { rx: 36px; }
+  45%, 55% { rx: 16px; }
+}
+.fx-logo { overflow: visible; }
+.fx-logo-letter { animation: fx-logo-rise 600ms cubic-bezier(0.2, 0.9, 0.25, 1) calc(var(--i) * 90ms) both; }
+.fx-logo-o {
+  animation:
+    fx-logo-shape 1100ms ease-in-out 400ms,
+    fx-logo-live 7s ease-in-out 1500ms infinite;
+}
+.fx-logo-letter:last-child .fx-logo-o { animation-delay: 400ms, 2200ms; }
+.fx-logo[data-paused] * { animation-play-state: paused; }
+
 /* 1. Rep counter */
 .fx-bump { transform-origin: bottom left; animation: fx-bump 200ms ease-out; }
 /* 6. Feedback card */
@@ -122,7 +283,7 @@ body {
 
 /* Landing page: cards with a concave corner cut out (plain rounded corners where unsupported) */
 .lp-notch { --nw: 34%; --nh: 52px; }
-.lp-notch, .lp-notch-bl { --r: 24px; }
+.lp-notch, .lp-notch-bl { --r: 20px; }
 @supports (clip-path: shape(from 0 0, hline to 100%)) {
   .lp-notch {
     clip-path: shape(from 0 var(--r), arc to var(--r) 0 of var(--r) cw,
@@ -157,6 +318,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fx-logo-letter,
+  .fx-logo .fx-logo-o { animation: none; }
   .fx-bump,
   .fx-set-pulse,
   .fx-rest-ring {

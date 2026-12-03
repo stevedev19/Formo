@@ -62,7 +62,7 @@ export default function ExerciseTabs<T extends string>({
       ref={listRef}
       role="tablist"
       aria-label="Exercise"
-      className={`relative gap-1 rounded-full border border-black/[0.06] bg-white p-1 dark:border-white/8 dark:bg-surface ${className}`}
+      className={`relative gap-1 rounded-full border border-line bg-white p-1 dark:border-white/8 dark:bg-surface-raised ${className}`}
     >
       <span
         aria-hidden="true"
@@ -84,7 +84,7 @@ export default function ExerciseTabs<T extends string>({
             role="tab"
             aria-selected={isSelected}
             onClick={() => onSelect(id)}
-            className={`relative min-h-11 rounded-full px-4 py-2 text-sm sm:px-5 font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+            className={`relative min-h-11 rounded-full px-4 py-2 text-sm sm:px-5 font-semibold transition-colors duration-150 focus-ring ${
               isSelected
                 ? "text-white dark:text-ink"
                 : "text-zinc-500 hover:text-ink dark:text-zinc-400 dark:hover:text-white"

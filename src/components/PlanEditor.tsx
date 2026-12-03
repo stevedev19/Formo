@@ -16,19 +16,19 @@ const FIELDS: { field: PlanField; label: string; aria: string; format: (v: numbe
 
 const STEP_BUTTON =
   "flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-ink " +
-  "transition-[translate,scale,box-shadow,background-color,border-color,color,opacity] duration-150 ease-out hover:shadow-md motion-safe:hover:-translate-y-px active:duration-100 motion-safe:active:scale-[0.98] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand " +
+  "transition-[translate,scale,box-shadow,background-color,border-color,color,opacity] duration-150 ease-out hover:shadow-lift motion-safe:hover:-translate-y-px active:duration-100 motion-safe:active:scale-[0.98] " +
+  "focus-ring " +
   "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:active:scale-100 " +
-  "dark:border-white/10 dark:bg-white/5 dark:text-white";
+  "dark:border-white/8 dark:bg-white/5 dark:text-white";
 
 export default function PlanEditor({ plan, onChange, disabled = false }: PlanEditorProps) {
   return (
-    <section aria-labelledby="plan-heading" className={`${CARD} p-5`}>
+    <section aria-labelledby="plan-heading" className={`${CARD} p-6`}>
       <h3 id="plan-heading" className={LABEL}>
         Your plan
       </h3>
 
-      <div className="mt-3 divide-y divide-black/[0.06] dark:divide-white/8">
+      <div className="mt-3 divide-y divide-line dark:divide-white/8">
         {FIELDS.map(({ field, label, aria, format }) => {
           const { min, max } = PLAN_LIMITS[field];
           const value = plan[field];
@@ -63,7 +63,7 @@ export default function PlanEditor({ plan, onChange, disabled = false }: PlanEdi
         })}
       </div>
 
-      <p aria-live="polite" className="mt-3 text-base leading-normal text-zinc-600 dark:text-zinc-400">
+      <p aria-live="polite" className="mt-4 text-xl font-medium leading-snug tabular-nums text-text-muted dark:text-zinc-400">
         {describePlan(plan)}
       </p>
     </section>

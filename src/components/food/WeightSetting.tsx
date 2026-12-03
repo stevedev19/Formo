@@ -36,13 +36,13 @@ export default function WeightSetting() {
           aria-describedby="setting-weight-note"
           aria-invalid={problem !== null}
           onChange={(e) => change(e.target.value)}
-          className="min-h-11 w-24 rounded-xl border border-zinc-500 bg-white px-3 text-base tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-white/5 dark:text-white"
+          className="min-h-11 w-24 rounded-xl border border-zinc-500 bg-white px-3 text-base tabular-nums text-ink focus-ring dark:bg-white/5 dark:text-white"
         />
       </div>
       <p id="setting-weight-note" className="mt-1 text-sm leading-normal text-zinc-500 dark:text-zinc-400">
         Optional. Used only for the workout energy estimate, and kept on this device. {DEFAULT_WEIGHT_KG} kg is assumed if empty.
       </p>
-      {problem && <p role="alert" className="mt-1 text-sm text-warn-text dark:text-amber-300">{problem}</p>}
+      {problem && <p role="alert" className="mt-1 text-sm font-semibold">{problem}</p>}
     </div>
   );
 }

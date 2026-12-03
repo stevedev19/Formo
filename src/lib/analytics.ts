@@ -17,6 +17,8 @@ export interface AnalyticsEvents {
   };
   camera_permission_denied: Record<string, never>;
   model_load_failed: { delegate: "GPU" | "CPU" };
+  /** A page showed a still instead of the 3D trainer. */
+  trainer_model_fallback: Record<string, never>;
   exercise_switched: { from: ExerciseId; to: ExerciseId };
   onboarding_completed: Record<string, never>;
   onboarding_skipped: Record<string, never>;

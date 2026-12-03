@@ -10,8 +10,21 @@ export const sentryOptions = {
   // No session replays: they could capture the camera view.
   replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 0,
-  // Don't attach IP addresses, cookies or user identifiers.
-  sendDefaultPii: false,
+  // Collect nothing beyond the error itself. Sentry 11 ignores sendDefaultPii and
+  // collects all of this by default, including request bodies and AI inputs (food photos).
+  dataCollection: {
+    userInfo: false,
+    cookies: false,
+    httpHeaders: false,
+    httpBodies: [],
+    urlQueryParams: false,
+    graphQL: { document: false, variables: false },
+    genAI: { inputs: false, outputs: false },
+    mcp: { inputs: false, outputs: false },
+    databaseQueryData: false,
+    queues: false,
+    stackFrameVariables: false,
+  },
   beforeSend: <E extends FilterableEvent>(event: E): E | null => {
     const kept = filterSentryEvent(event);
     return kept && scrubFood(kept);

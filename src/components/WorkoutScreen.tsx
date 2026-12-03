@@ -3,16 +3,16 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import CameraPanel, { type CameraGlow } from "@/components/CameraPanel";
-import ExerciseTabs from "@/components/motion/ExerciseTabs";
 import { useTheme } from "@/components/layout/ThemeProvider";
 import { usePlan } from "@/components/PlanProvider";
 import SettingsMenu from "@/components/SettingsMenu";
 import StatsPanel from "@/components/StatsPanel";
 import StatusCard from "@/components/StatusCard";
 import { BUTTON_PRIMARY, CARD } from "@/components/ui";
+import { useHeaderTabs } from "@/hooks/useHeaderTabs";
 import { usePoseSession } from "@/hooks/usePoseSession";
 import { consistencyPercent } from "@/lib/exercises/consistency";
-import { EXERCISES, EXERCISE_IDS, type ExerciseId } from "@/lib/exercises/registry";
+import { EXERCISES, type ExerciseId } from "@/lib/exercises/registry";
 import { publishClock, resetClock } from "@/lib/session/clock";
 import { bestDepth, saveLastSession } from "@/lib/session/lastSession";
 import { summarizeSession } from "@/lib/session/summary";
@@ -195,6 +195,8 @@ export default function WorkoutScreen() {
     timer.reset();
   };
 
+  useHeaderTabs(selectExercise);
+
   // Called by the session on each counted rep. When the set reaches its target,
   // start the rest, or finish the workout if it was the last set.
   function handleRepCounted(totalReps: number) {
@@ -278,15 +280,41 @@ export default function WorkoutScreen() {
   return (
     <>
       <h1 className="sr-only">{exercise.label} workout</h1>
-      <div className="mb-3 flex items-center justify-between gap-3 px-4 md:mb-4 md:px-0 short:mb-2">
-        <div className="min-w-0 overflow-x-auto">
-          <ExerciseTabs
-            ids={EXERCISE_IDS}
-            selected={exerciseId}
-            labelFor={(id) => EXERCISES[id].label}
-            onSelect={selectExercise}
-            className="flex w-max"
-          />
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-3 px-4 pt-3 md:mb-4 md:px-0 md:pt-4 short:mb-2 short:pt-1">
+        <div className="flex min-w-0 items-center gap-3">
+          {isRunning && (
+            <>
+              {/* Re-keyed when a set completes: the done dots fill in with a
+                  120 ms stagger. No animation at the start (0 sets done). */}
+              <div key={completedSets} aria-hidden="true" className="flex gap-1.5">
+                {Array.from({ length: plan.setsTarget }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`relative h-1.5 w-8 overflow-hidden rounded-full ${
+                      i === completedSets ? "bg-ink/40 dark:bg-white/50" : "bg-black/10 dark:bg-white/10"
+                    }`}
+                  >
+                    {i < completedSets && (
+                      <span
+                        className="fx-fill absolute inset-0 rounded-full bg-brand-accent"
+                        style={{ animationDelay: `${i * 120}ms` }}
+                      />
+                    )}
+                  </span>
+                ))}
+              </div>
+              <p aria-live="polite" className="text-base font-semibold tabular-nums">
+                <span
+                  key={completedSets}
+                  className={`inline-block origin-left ${completedSets > 0 ? "fx-set-pulse" : ""}`}
+                >
+                  {resting
+                    ? `Rest · Next: set ${progress.currentSet} of ${plan.setsTarget}`
+                    : `Set ${progress.currentSet} of ${plan.setsTarget} · ${progress.repsThisSet} of ${plan.repsTarget} reps`}
+                </span>
+              </p>
+            </>
+          )}
         </div>
         <SettingsMenu
           soundOn={soundOn}
@@ -320,38 +348,6 @@ export default function WorkoutScreen() {
 
         {isRunning && (
             <div className="flex flex-col md:h-full short:h-full">
-            {/* On a sideways phone the set count sits in the header row */}
-            <div className="mb-3 flex items-center gap-3 px-4 md:mb-4 md:px-0 short:absolute short:left-1/2 short:top-0 short:mb-0 short:h-12 short:-translate-x-1/2 short:whitespace-nowrap short:px-0">
-              {/* Re-keyed when a set completes: the done dots fill in with a
-                  120 ms stagger. No animation at the start (0 sets done). */}
-              <div key={completedSets} aria-hidden="true" className="flex gap-1.5 short:hidden">
-                {Array.from({ length: plan.setsTarget }, (_, i) => (
-                  <span
-                    key={i}
-                    className={`relative h-1.5 w-8 overflow-hidden rounded-full ${
-                      i === completedSets ? "bg-ink/40 dark:bg-white/50" : "bg-black/10 dark:bg-white/10"
-                    }`}
-                  >
-                    {i < completedSets && (
-                      <span
-                        className="fx-fill absolute inset-0 rounded-full bg-brand"
-                        style={{ animationDelay: `${i * 120}ms` }}
-                      />
-                    )}
-                  </span>
-                ))}
-              </div>
-              <p aria-live="polite" className="text-base font-semibold tabular-nums">
-                <span
-                  key={completedSets}
-                  className={`inline-block origin-left ${completedSets > 0 ? "fx-set-pulse" : ""}`}
-                >
-                  {resting
-                    ? `Rest · Next: set ${progress.currentSet} of ${plan.setsTarget}`
-                    : `Set ${progress.currentSet} of ${plan.setsTarget} · ${progress.repsThisSet} of ${plan.repsTarget} reps`}
-                </span>
-              </p>
-            </div>
             <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_300px] md:gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 max-md:short:px-4 short:grid short:grid-cols-[minmax(0,1fr)_300px] short:grid-rows-[minmax(0,1fr)] short:gap-3">
               <div className="flex min-h-0 flex-col gap-4">
                 <CameraPanel
@@ -364,9 +360,9 @@ export default function WorkoutScreen() {
                   showTechnical={showTechnical}
                   overlay={resting ? "Resting" : isPaused ? "Paused" : null}
                   glow={cameraGlow}
-                  className="mx-4 h-[clamp(220px,calc(100dvh-460px),400px)] md:mx-0 md:h-auto md:min-h-0 md:flex-1 short:mx-0 short:h-auto short:min-h-0 short:flex-1"
+                  className="mx-4 h-[clamp(220px,calc(100dvh-489px),400px)] md:mx-0 md:h-auto md:min-h-0 md:flex-1 short:mx-0 short:h-auto short:min-h-0 short:flex-1"
                 />
-                <p className={`${CARD} hidden rounded-2xl px-5 py-4 text-base leading-normal text-zinc-600 md:block short:hidden dark:text-zinc-300`}>
+                <p className={`${CARD} hidden rounded-button px-5 py-4 text-base leading-normal text-text-muted md:block short:hidden dark:text-zinc-300`}>
                   {exercise.instructions}
                 </p>
               </div>

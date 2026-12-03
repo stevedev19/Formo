@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useOncePerVisit } from "@/components/motion/useOncePerVisit";
-import { BUTTON_PRIMARY, BUTTON_QUIET } from "@/components/ui";
+import { BUTTON_PRIMARY, BUTTON_QUIET, H1 } from "@/components/ui";
 import type { SetupStep } from "@/lib/exercises/registry";
 
 type OnboardingPanelProps = {
@@ -15,8 +15,8 @@ type OnboardingPanelProps = {
   planSlot?: ReactNode;
   /** Animated athlete, beside the steps. */
   sceneSlot?: ReactNode;
-  /** Camera placement, under the planner. */
-  diagramSlot?: ReactNode;
+  /** Camera placeholder, under the planner. */
+  cameraSlot?: ReactNode;
   onStart: () => void;
   onSkip: () => void;
 };
@@ -27,7 +27,7 @@ export default function OnboardingPanel({
   steps,
   planSlot,
   sceneSlot,
-  diagramSlot,
+  cameraSlot,
   onStart,
   onSkip,
 }: OnboardingPanelProps) {
@@ -40,46 +40,46 @@ export default function OnboardingPanel({
     <div className="grid gap-8 px-4 pb-8 md:grid-cols-2 md:gap-10 md:px-0 md:pb-0">
       <div className="flex flex-col">
         <div className={rise} style={pageDelay(0)}>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-good-title dark:text-brand">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-good-title dark:text-brand-accent">
             Before your first {exerciseNoun}
           </p>
-          <h1 className="mt-3 text-balance text-4xl font-medium leading-[1.05] tracking-[-0.045em] md:text-6xl">Set up in four steps</h1>
-          <p className="mt-3 max-w-md text-lg leading-normal text-zinc-600 dark:text-zinc-400">
+          <h1 className={`mt-3 ${H1}`}>Set up in four steps</h1>
+          <p className="mt-3 max-w-md text-lg leading-normal text-text-muted dark:text-zinc-400">
             A minute of setup so your coach can see you clearly and count every rep.
           </p>
         </div>
 
-        <ol className="mt-8 rounded-[28px] bg-white px-5 md:px-8 dark:bg-surface">
+        <ol className="mt-8 rounded-card border border-line bg-white px-6 dark:border-white/8 dark:bg-surface-raised">
           {steps.map((step, i) => (
             // Keyed by position so switching exercise swaps the text in place
             // instead of remounting (and replaying) the step cards.
             <li
               key={i}
-              className={`flex items-start gap-6 border-b border-black/[0.07] py-5 last:border-0 dark:border-white/10 ${rise}`}
+              className={`flex items-start gap-4 border-b border-line py-5 last:border-0 dark:border-white/8 ${rise}`}
               style={pageDelay(i + 1)}
             >
               <span
                 aria-hidden="true"
-                className="text-3xl font-light tabular-nums text-zinc-400"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-base font-semibold tabular-nums text-white dark:bg-white/10"
               >
-                0{i + 1}
+                {i + 1}
               </span>
               <div className="leading-normal">
                 <p className="text-lg font-semibold">{step.title}</p>
-                <p className="text-base text-zinc-600 dark:text-zinc-400">{step.body}</p>
+                <p className="text-base text-text-muted dark:text-zinc-400">{step.body}</p>
               </div>
             </li>
           ))}
         </ol>
 
         <div className={`mt-8 flex flex-wrap gap-3 ${rise}`} style={pageDelay(5)}>
-          <button type="button" onClick={onSkip} className={`${BUTTON_QUIET} rounded-full!`}>
+          <button type="button" onClick={onSkip} className={`${BUTTON_QUIET}`}>
             Skip setup
           </button>
           <button
             type="button"
             onClick={onStart}
-            className={`${BUTTON_PRIMARY} rounded-full! px-7`}
+            className={`${BUTTON_PRIMARY} px-7`}
           >
             {`Start ${exerciseLabel.toLowerCase()}`}
           </button>
@@ -89,7 +89,7 @@ export default function OnboardingPanel({
       <div className={`flex flex-col gap-5 ${rise}`} style={pageDelay(1)}>
         {sceneSlot}
         {planSlot}
-        {diagramSlot}
+        {cameraSlot}
       </div>
     </div>
   );

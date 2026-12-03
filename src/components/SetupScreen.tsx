@@ -1,16 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import CameraDiagram from "@/components/landing/CameraDiagram";
-import ExerciseTabs from "@/components/motion/ExerciseTabs";
 import OnboardingPanel from "@/components/OnboardingPanel";
 import SetupScene from "@/components/SetupScene";
-import { SCENE } from "@/components/landing/ExerciseDemo";
 import PlanEditor from "@/components/PlanEditor";
 import { usePlan } from "@/components/PlanProvider";
+import { useHeaderTabs } from "@/hooks/useHeaderTabs";
 import { trackEvent } from "@/lib/analytics";
 import { unlockAudio } from "@/lib/audio/beep";
-import { EXERCISES, EXERCISE_IDS, type ExerciseId } from "@/lib/exercises/registry";
+import { EXERCISES, type ExerciseId } from "@/lib/exercises/registry";
 
 export default function SetupScreen() {
   const router = useRouter();
@@ -22,6 +20,7 @@ export default function SetupScreen() {
     trackEvent("exercise_switched", { from: exerciseId, to: id });
     selectExercise(id);
   };
+  useHeaderTabs(select);
   const go = (event: "onboarding_completed" | "onboarding_skipped") => {
     trackEvent(event, {});
     unlockAudio(); // user click: allowed to create the audio context now
@@ -30,30 +29,23 @@ export default function SetupScreen() {
   };
 
   return (
-    <>
-      <div className="mb-6 overflow-x-auto px-4 md:px-0">
-        <ExerciseTabs
-          ids={EXERCISE_IDS}
-          selected={exerciseId}
-          labelFor={(id) => EXERCISES[id].label}
-          onSelect={select}
-          className="flex w-max"
-        />
-      </div>
       <OnboardingPanel
         exerciseLabel={exercise.label}
         exerciseNoun={exercise.noun}
         steps={exercise.steps}
         planSlot={<PlanEditor plan={plan} onChange={setPlan} />}
         sceneSlot={<SetupScene exercise={exerciseId} onSelect={select} />}
-        diagramSlot={
-          <div className={`aspect-[5/3] overflow-hidden rounded-[28px] ${SCENE}`}>
-            <CameraDiagram exercise={exerciseId} />
+        cameraSlot={
+          <div className="rounded-card bg-surface-raised p-3">
+            <div className="flex aspect-[5/3] items-center justify-center rounded-button border border-dashed border-white/30 p-6">
+              <p className="max-w-xs text-center text-base leading-normal text-text-muted-dark">
+                Your camera view appears on the workout page. It stays off until you start.
+              </p>
+            </div>
           </div>
         }
         onStart={() => go("onboarding_completed")}
         onSkip={() => go("onboarding_skipped")}
       />
-    </>
   );
 }
