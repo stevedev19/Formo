@@ -4,7 +4,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { Matrix4, Quaternion, Vector3 } from "three";
+import { CylinderGeometry, Matrix4, Quaternion, Vector3 } from "three";
 import { edgeTable, triTable } from "three/examples/jsm/objects/MarchingCubes.js";
 
 const sharp = createRequire(import.meta.url)("sharp");
@@ -28,7 +28,10 @@ for (const [side, s] of [["Left", 1], ["Right", -1]]) {
   const wrist = elbow.clone().addScaledVector(flip(ARM), FORE);
   add(`${side}UpperArm`, "Chest", shoulder, elbow, 0.05);
   add(`${side}ForeArm`, `${side}UpperArm`, elbow, wrist, 0.04);
-  add(`${side}Hand`, `${side}ForeArm`, wrist, wrist.clone().addScaledVector(flip(ARM), 0.17), 0.03);
+  const hand = (d) => wrist.clone().addScaledVector(flip(ARM), d);
+  add(`${side}Hand`, `${side}ForeArm`, wrist, hand(0.085), 0.03);
+  add(`${side}Fingers`, `${side}Hand`, hand(0.085), hand(0.125), 0.012);
+  add(`${side}Fingertips`, `${side}Fingers`, hand(0.125), hand(0.17), 0.012);
   const hip = V(0.1 * s, 0.92, 0), knee = V(0.1 * s, 0.92 - THIGH, 0), ankle = V(0.1 * s, 0.92 - THIGH - SHIN, 0);
   add(`${side}Thigh`, "Hips", hip, knee, 0.08);
   add(`${side}Shin`, `${side}Thigh`, knee, ankle, 0.05);
@@ -55,6 +58,7 @@ const join = (a, b, k) => {
 };
 const { at: SH, tip: EL } = B.LeftUpperArm;
 const WR = B.LeftForeArm.tip, HIP = B.LeftThigh.at, KN = B.LeftThigh.tip, AN = B.LeftShin.tip;
+const FINGERTIP = B.LeftFingertips.tip;
 const along = (a, b, t, off = V(0, 0, 0)) => a.clone().lerp(b, t).add(off);
 const fingers = [-0.026, -0.009, 0.009, 0.026];
 const parts = [
@@ -83,11 +87,11 @@ const detail = [
   (p) => ellipsoid(p, V(0.083, 1.335, 0.072), V(0.092, 0.07, 0.054)),
   ...[1.2, 1.135, 1.07].map((y) => (p) => ellipsoid(p, V(0.038, y, 0.078), V(0.036, 0.033, 0.026))),
 ];
-const PALM = along(WR, B.LeftHand.tip, 0.3);
+const PALM = along(WR, FINGERTIP, 0.3);
 const hand = [
   (p) => capsule(p, WR, PALM, 0.027, 0.028), (p) => capsule(p, along(PALM, PALM, 0, V(0, 0, -0.016)), along(PALM, PALM, 0, V(0, 0, 0.016)), 0.024, 0.024),
-  ...fingers.map((z, i) => (p) => capsule(p, along(WR, B.LeftHand.tip, 0.4, V(0, 0, z * 0.9)), along(WR, B.LeftHand.tip, i === 0 || i === 3 ? 0.88 : 0.98, V(0, 0, z * 1.25)), 0.012, 0.009)),
-  (p) => capsule(p, along(WR, PALM, 0.5, V(0, 0, 0.022)), along(WR, B.LeftHand.tip, 0.52, V(0, 0, 0.062)), 0.014, 0.011),
+  ...fingers.map((z, i) => (p) => capsule(p, along(WR, FINGERTIP, 0.4, V(0, 0, z * 0.9)), along(WR, FINGERTIP, i === 0 || i === 3 ? 0.88 : 0.98, V(0, 0, z * 1.25)), 0.012, 0.009)),
+  (p) => capsule(p, along(WR, PALM, 0.5, V(0, 0, 0.022)), along(WR, FINGERTIP, 0.52, V(0, 0, 0.062)), 0.014, 0.011),
 ];
 const SHORT_TOP = 1.0, SHORT_LEG = 0.7;
 /** 0 on skin to 1 on the shorts, with a soft hem. */
@@ -159,7 +163,7 @@ const skin = positions.map((p) => {
     // Arms and legs never pull on the far side of the body.
     if ((b.name.startsWith("Left") && p.x < -0.01) || (b.name.startsWith("Right") && p.x > 0.01)) d[i] += 0.2;
     // The trunk doesn't follow a lowered hand.
-    if (/Hand|ForeArm/.test(b.name) && Math.abs(p.x) < 0.3) d[i] += 0.2;
+    if (/Hand|Finger|ForeArm/.test(b.name) && Math.abs(p.x) < 0.3) d[i] += 0.2;
   });
   const near = Math.min(...d);
   const top = d.map((v, i) => [i, Math.exp(-(v - near) / 0.022)]).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -239,7 +243,7 @@ function squat(depth) {
 }
 function curl(depth) {
   const flex = 0.25 + 2.1 * depth;
-  return solve({ hips: V(0, 0.948, 0), trunk: { Hips: new Quaternion() }, set: (name, pos) => {
+  return solve({ hips: V(0, 0.948, 0), trunk: { Hips: new Quaternion() }, set: (name, pos, world) => {
     const s = side(name);
     if (/Thigh$|Shin$/.test(name)) return limb(name, pos, "Thigh", "Shin", THIGH, SHIN, V(0.13 * s, 0.09, 0), V(0.15 * s, 0, 1));
     if (/Foot$/.test(name)) return footTurn(name, V(0.15 * s, 0, 1), Y);
@@ -247,9 +251,25 @@ function curl(depth) {
     if (/UpperArm$/.test(name)) return aim(name, V(0.2 * s, -1, 0.02), Z.clone().negate());
     if (/ForeArm$/.test(name)) return aim(name, fore, V(0, -Math.sin(flex), -Math.cos(flex)));
     if (/Hand$/.test(name)) return handTurn(name, fore, V(0, Math.sin(flex), Math.cos(flex)));
+    // Closed around the bar: each finger joint folds further towards the palm.
+    const fold = /Fingers$/.test(name) ? 1.35 : /Fingertips$/.test(name) ? 2.75 : 0;
+    if (fold) return new Quaternion().setFromAxisAngle(X, -fold).multiply(world[`${s > 0 ? "Left" : "Right"}Hand`]);
     return null;
   } });
 }
+/** Where the bar sits in a curl: across both palms. */
+function barAt({ pos, world }) {
+  const palm = V(-Math.sin(0.7), -Math.cos(0.7), 0).applyQuaternion(world.LeftHand);
+  const p = pos.LeftHand.clone().lerp(pos.LeftFingers, 0.95).addScaledVector(palm, 0.036);
+  return V(0, p.y, p.z);
+}
+/** Barbell along x: [material, radius, length, centre]. */
+const STEEL = 0, RUBBER = 1;
+const BAR = [[STEEL, 0.013, 1.12, 0], ...[-1, 1].flatMap((s) => [[STEEL, 0.02, 0.03, 0.405 * s], [RUBBER, 0.095, 0.035, 0.44 * s], [RUBBER, 0.078, 0.03, 0.475 * s]])].map(([material, r, length, x]) => {
+  const g = new CylinderGeometry(r, r, length, 32).rotateZ(Math.PI / 2).translate(x, 0, 0);
+  return { material, g, list: (k) => Array.from({ length: g.attributes.position.count }, (_, i) => V(0, 0, 0).fromBufferAttribute(g.attributes[k], i)) };
+});
+const BAR_COLOR = [[0.55, 0.57, 0.6], [0.03, 0.033, 0.042]];
 const FRAMES = 36, SECONDS = 1.8;
 const ease = (t) => (1 - Math.cos(2 * Math.PI * t)) / 2;
 const CLIPS = { pushup, squat, curl };
@@ -297,17 +317,25 @@ const animations = Object.entries(CLIPS).map(([name, pose]) => {
       return (last = q);
     })), "VEC4");
   });
+  if (name === "curl") channel(bones.length + 1, "translation", flat(poses.map(barAt)), "VEC3");
   return { name, samplers, channels };
 });
 const nodes = bones.map((b) => {
   const children = bones.flatMap((c, j) => (c.parent === b.name ? [j] : []));
   return { name: b.name, translation: (b.parent ? b.at.clone().sub(B[b.parent].at) : b.at).toArray(), ...(children.length && { children }) };
 });
-nodes.push({ name: "Trainer", mesh: 0, skin: 0 });
+nodes.push({ name: "Trainer", mesh: 0, skin: 0 }, { name: "Barbell", mesh: 1 });
+const barbell = BAR.map(({ material, g, list }) => {
+  const at = list("position"), box = (pick) => ["x", "y", "z"].map((k) => Math.fround(pick(...at.map((p) => p[k]))));
+  return {
+    attributes: { POSITION: accessor(flat(at), "VEC3", { min: box(Math.min), max: box(Math.max) }, 34962), NORMAL: accessor(flat(list("normal")), "VEC3", {}, 34962) },
+    indices: accessor(new Uint16Array(g.index.array), "SCALAR", {}, 34963), material: material + 1,
+  };
+});
 const json = {
-  asset: { version: "2.0", generator: "scripts/build-trainer.mjs" }, scene: 0, scenes: [{ nodes: [0, bones.length] }], nodes,
-  meshes: [{ primitives: [{ attributes, indices, material: 0 }] }],
-  materials: [{ name: "Mannequin", pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 0.55 } }],
+  asset: { version: "2.0", generator: "scripts/build-trainer.mjs" }, scene: 0, scenes: [{ nodes: [0, bones.length, bones.length + 1] }], nodes,
+  meshes: [{ primitives: [{ attributes, indices, material: 0 }] }, { primitives: barbell }],
+  materials: [{ name: "Mannequin", pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 0.55 } }, ...BAR_COLOR.map((c, i) => ({ name: ["Steel", "Rubber"][i], pbrMetallicRoughness: { baseColorFactor: [...c, 1], metallicFactor: 0, roughnessFactor: [0.25, 0.6][i] } }))],
   skins: [{ joints: bones.map((_, i) => i), inverseBindMatrices: inverse, skeleton: 0 }],
   animations, accessors, bufferViews, buffers: [{ byteLength: size }],
 };
@@ -322,8 +350,10 @@ writeFileSync(new URL("models/trainer.glb", PUBLIC), glb);
 console.log(`trainer.glb ${(glb.length / 1000).toFixed(0)} kB, ${n} vertices, ${index.length / 3} triangles`);
 
 // ---- Stills: the middle frame of each clip, drawn on the CPU. Keep the view in step with lib/landing/trainer.ts.
-const LIME = [0.66, 1, 0.08];
-async function render(pose, which, [dx, dy, dz], W, H, flatView = false) {
+const LIME = [0.66, 1, 0.08], ORANGE = [0.93, 0.19, 0.02], BLUE = [0.3, 0.37, 1];
+async function render(pose, which, [dx, dy, dz], W, H, flatView = false, full = which === 2) {
+  // The curl pictures (except the muscle picker) have the bar, orange biceps and a blue edge.
+  const glow = full ? ORANGE : LIME, edge = full ? BLUE : LIME;
   const p = pose, mats = bones.map((b) => new Matrix4().compose(p.pos[b.name], p.world[b.name], V(1, 1, 1)).multiply(new Matrix4().makeTranslation(-b.at.x, -b.at.y, -b.at.z)));
   const pts = [], nrm = [];
   positions.forEach((v, i) => {
@@ -336,6 +366,13 @@ async function render(pose, which, [dx, dy, dz], W, H, flatView = false) {
     });
     pts.push(a); nrm.push(m.normalize());
   });
+  const tris = [...index], paint = [...color];
+  if (full) for (const { material, g, list } of BAR) {
+    const base = pts.length;
+    list("position").forEach((q) => { pts.push(q.add(barAt(p))); paint.push(BAR_COLOR[material]); });
+    nrm.push(...list("normal"));
+    for (const i of g.index.array) tris.push(base + i);
+  }
   const dir = V(dx, dy, dz).normalize(), right = Y.clone().cross(dir).normalize(), up = dir.clone().cross(right);
   const box = { l: 9, r: -9, b: 9, t: -9 };
   pts.forEach((q) => { box.l = Math.min(box.l, q.dot(right)); box.r = Math.max(box.r, q.dot(right)); box.b = Math.min(box.b, q.dot(up)); box.t = Math.max(box.t, q.dot(up)); });
@@ -344,11 +381,12 @@ async function render(pose, which, [dx, dy, dz], W, H, flatView = false) {
   const scr = pts.map((q) => [w / 2 + (q.dot(right) - cx) * scale, h / 2 - (q.dot(up) - cy) * scale, q.dot(dir)]);
   const key = right.clone().multiplyScalar(-0.35).add(up.clone().multiplyScalar(0.8)).addScaledVector(dir, 0.7).normalize(), rim = right.clone().multiplyScalar(0.7).addScaledVector(dir, -0.7).normalize();
   const shade = pts.map((_, i) => {
-    const k = Math.max(0, nrm[i].dot(key)), r = Math.max(0, nrm[i].dot(rim)), m = muscle[i][which];
-    return color[i].map((c, j) => 255 * Math.pow(Math.min(1, (c + (LIME[j] - c) * m) * (0.2 + 0.72 * k) + LIME[j] * (0.22 * r + 0.16 * m)), 1 / 2.2));
+    const k = Math.max(0, nrm[i].dot(key)), r = Math.max(0, nrm[i].dot(rim)), m = muscle[i]?.[which] ?? 0;
+    const f = full && i < n ? 0.7 * Math.pow(1 - Math.abs(nrm[i].dot(dir)), 3) : 0;
+    return paint[i].map((c, j) => 255 * Math.pow(Math.min(1, (c + (glow[j] - c) * m) * (0.2 + 0.72 * k) + edge[j] * (0.22 * r + f) + glow[j] * 0.16 * m), 1 / 2.2));
   });
-  for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [index[t], index[t + 1], index[t + 2]], A = scr[a], D = scr[b], C = scr[c];
+  for (let t = 0; t < tris.length; t += 3) {
+    const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]], A = scr[a], D = scr[b], C = scr[c];
     const area = (D[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (D[1] - A[1]);
     if (!area) continue;
     for (let y = Math.max(0, Math.floor(Math.min(A[1], D[1], C[1]))); y <= Math.min(h - 1, Math.max(A[1], D[1], C[1])); y++)
@@ -366,14 +404,14 @@ async function render(pose, which, [dx, dy, dz], W, H, flatView = false) {
   // Cut-outs lose their empty edges, so they can stand on a floor line.
   return flatView ? sharp(await image.png().toBuffer()).trim() : image;
 }
-const VIEW = { pushup: [0.62, 0.3, 1], squat: [0.95, 0.18, 0.75], curl: [0.55, 0.12, 1] };
+const VIEW = { pushup: [0.62, 0.3, 1], squat: [0.95, 0.18, 0.75], curl: [-0.6, 0.12, 1] };
 for (const [i, name] of Object.keys(CLIPS).entries()) {
   const mid = CLIPS[name](1), file = (f) => new URL(`images/${f}.webp`, PUBLIC).pathname;
   await (await render(mid, i, VIEW[name], 960, 720)).webp({ quality: 86 }).toFile(file(`trainer-${name}`));
   // Side-on (front-on for curls) cut-outs for the camera placement diagram.
   await (await render(mid, i, name === "curl" ? [1, 0, 0.25] : name === "pushup" ? [0, 0, 1] : [1, 0, 0], name === "pushup" ? 480 : 220, name === "pushup" ? 160 : 380, true)).webp({ quality: 86 }).toFile(file(`trainer-${name}-setup`));
   // Muscle picker: the standing figure from the front, cropped to the chest and arms or to the legs.
-  const front = await (await render(curl(0), i, [0, 0, 1], 420, 760, true)).png().toBuffer({ resolveWithObject: true });
+  const front = await (await render(curl(0), i, [0, 0, 1], 420, 760, true, false)).png().toBuffer({ resolveWithObject: true });
   const [top, side] = name === "squat" ? [0.46, 0.36] : [0.1, 0.36];
   const edge = Math.min(Math.round(front.info.height * side), front.info.width);
   await sharp(front.data).extract({ left: Math.round((front.info.width - edge) / 2), top: Math.round(front.info.height * top), width: edge, height: edge }).resize(192, 192).webp({ quality: 86 }).toFile(file(`trainer-${name}-muscle`));

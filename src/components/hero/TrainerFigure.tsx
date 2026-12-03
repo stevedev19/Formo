@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AnimationClip, AnimationMixer, Color, Float32BufferAttribute, Group, Mesh, Vector3, type Object3D } from "three";
+import { AnimationClip, AnimationMixer, Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, Vector3, type Object3D } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { loadTrainer } from "@/components/hero/loadTrainer";
 import { fitDistance, jointAngle, toScreen, type TrainerClip, type Vec3 } from "@/lib/landing/trainer";
@@ -26,17 +26,31 @@ export type FigureProps = {
 
 type Loaded = { root: Object3D; mixer: AnimationMixer; duration: number; chain: Object3D[]; points: Vector3[]; center: Vector3 };
 
-/** Tints the clip's muscle lime, on a copy of the geometry. */
-function tint(mesh: Mesh, muscle: number) {
+/** Tints the clip's muscle, on a copy of the geometry. */
+function tint(mesh: Mesh, muscle: number, tone = "#d4ff4f") {
   const { color, _muscle: mask } = mesh.geometry.attributes;
   if (!color || !mask) return;
   mesh.geometry = mesh.geometry.clone();
-  const lime = new Color("#d4ff4f"), out: number[] = [];
+  const lit = new Color(tone), out: number[] = [];
   for (let i = 0; i < color.count; i++) {
     const m = mask.getComponent(i, muscle);
-    out.push(...[lime.r, lime.g, lime.b].map((l, k) => color.getComponent(i, k) * (1 - m) + l * m));
+    out.push(...[lit.r, lit.g, lit.b].map((l, k) => color.getComponent(i, k) * (1 - m) + l * m));
   }
   mesh.geometry.setAttribute("color", new Float32BufferAttribute(out, 3));
+}
+
+/** Adds a colored light to the silhouette, on a copy of the material. */
+function edgeLight(mesh: Mesh, tone: string) {
+  if (!(mesh.material instanceof MeshStandardMaterial)) return;
+  const material = mesh.material.clone(), { r, g, b } = new Color(tone);
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <emissivemap_fragment>",
+      `#include <emissivemap_fragment>
+      totalEmissiveRadiance += vec3(${[r, g, b].map((v) => v.toFixed(4)).join(", ")}) * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0) * 1.4;`,
+    );
+  };
+  mesh.material = material;
 }
 
 function prepare(source: Object3D, clips: AnimationClip[], spec: TrainerClip): Loaded {
@@ -52,8 +66,13 @@ function prepare(source: Object3D, clips: AnimationClip[], spec: TrainerClip): L
     if (!(o as Mesh).isMesh) return;
     o.frustumCulled = false; // its bounds are those of the bind pose
     o.castShadow = true;
-    tint(o as Mesh, spec.muscle);
+    tint(o as Mesh, spec.muscle, spec.tint);
+    if (spec.edge && (o as { isSkinnedMesh?: boolean }).isSkinnedMesh) edgeLight(o as Mesh, spec.edge);
   });
+  // Equipment only appears in the clip that uses it.
+  const barbell = root.getObjectByName("Barbell");
+  if (barbell) barbell.visible = spec.prop?.name === "Barbell";
+  const prop = spec.prop && root.getObjectByName(spec.prop.name);
   const mixer = new AnimationMixer(root);
   mixer.clipAction(clip).play();
   // Everywhere the bones go, so the camera can frame the whole rep once.
@@ -64,6 +83,7 @@ function prepare(source: Object3D, clips: AnimationClip[], spec: TrainerClip): L
     root.traverse((o) => {
       if ((o as { isBone?: boolean }).isBone) points.push(o.getWorldPosition(new Vector3()));
     });
+    if (prop) for (const s of [-1, 1]) points.push(prop.getWorldPosition(new Vector3()).setX(s * (spec.prop!.reach - MARGIN / 2)));
   }
   const min = points.reduce((m, p) => m.min(p), new Vector3(9, 9, 9)), max = points.reduce((m, p) => m.max(p), new Vector3(-9, -9, -9));
   mixer.setTime(0);
@@ -80,8 +100,9 @@ function drawOverlay(svg: SVGSVGElement, spec: TrainerClip, world: Vector3[], sc
   const i = spec.angleAt, at = (k: number): Vec3 => world[k].toArray();
   const label = svg.querySelector("g");
   const text = svg.querySelector("text");
-  if (text) text.textContent = `${jointAngle(at(i - 1), at(i), at(i + 1))}°`;
-  label?.setAttribute("transform", `translate(${(screen[i][0] + 14).toFixed(1)} ${(screen[i][1] - 14).toFixed(1)})`);
+  const angle = jointAngle(at(i - 1), at(i), at(i + 1));
+  if (text) text.textContent = `${angle}°`;
+  label?.setAttribute("transform", `translate(${(screen[i][0] + (spec.labelLeft ? -78 : 14)).toFixed(1)} ${(screen[i][1] - 14).toFixed(1)})`);
   svg.style.opacity = "1";
 }
 
@@ -108,7 +129,11 @@ export function Scene({ spec, playing, frozen, overlayRef, onReady, onFail }: Fi
     return () => {
       gone = true;
       mine?.mixer.stopAllAction();
-      mine?.root.traverse((o) => (o as Mesh).isMesh && (o as Mesh).geometry.dispose());
+      mine?.root.traverse((o) => {
+        if (!(o as Mesh).isMesh) return;
+        (o as Mesh).geometry.dispose();
+        if (spec.edge) ((o as Mesh).material as MeshStandardMaterial).dispose();
+      });
     };
   }, [spec, onFail]);
 
@@ -162,7 +187,7 @@ export function Scene({ spec, playing, frozen, overlayRef, onReady, onFail }: Fi
       <directionalLight position={[-1, 4, 3]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} shadow-radius={6} shadow-bias={-0.0005} shadow-normalBias={0.02}>
         <orthographicCamera attach="shadow-camera" args={[-2.2, 2.2, 2.2, -2.2, 0.1, 10]} />
       </directionalLight>
-      <directionalLight position={[2, 1.5, -3]} intensity={0.9} color="#d4ff4f" />
+      <directionalLight position={[2, 1.5, -3]} intensity={0.9} color={spec.edge ?? "#d4ff4f"} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[8, 8]} />
         <shadowMaterial opacity={0.35} />

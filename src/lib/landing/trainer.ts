@@ -14,8 +14,16 @@ export interface TrainerClip {
   chain: readonly string[];
   /** Index in `chain` of the joint whose angle is shown. */
   angleAt: number;
+  /** Puts the angle on the left of its joint. */
+  labelLeft?: boolean;
   /** Index of this clip's highlight in the model's _MUSCLE attribute. */
   muscle: number;
+  /** Muscle color, lime by default. */
+  tint?: string;
+  /** Color of the light around the figure's edge. */
+  edge?: string;
+  /** Model node to show along with the figure, and half its width in metres. */
+  prop?: { name: string; reach: number };
 }
 
 const arm = (side: string) => [`${side}Hand`, `${side}ForeArm`, `${side}UpperArm`];
@@ -24,7 +32,7 @@ const leg = (side: string) => [`${side}Thigh`, `${side}Shin`, `${side}Foot`];
 export const TRAINER_CLIPS: Record<ExerciseId, TrainerClip> = {
   pushups: { clip: "pushup", still: "/images/trainer-pushup.webp", alt: "Mannequin doing a push-up, chest highlighted", view: [0.62, 0.3, 1], chain: [...arm("Right"), ...leg("Right")], angleAt: 1, muscle: 0 },
   squats: { clip: "squat", still: "/images/trainer-squat.webp", alt: "Mannequin doing a squat, quads highlighted", view: [0.95, 0.18, 0.75], chain: ["LeftUpperArm", ...leg("Left")], angleAt: 2, muscle: 1 },
-  bicepCurls: { clip: "curl", still: "/images/trainer-curl.webp", alt: "Mannequin doing a bicep curl, biceps highlighted", view: [0.55, 0.12, 1], chain: [...arm("Left"), ...leg("Left")], angleAt: 1, muscle: 2 },
+  bicepCurls: { clip: "curl", still: "/images/trainer-curl.webp", alt: "Mannequin curling a barbell, biceps highlighted", view: [-0.6, 0.12, 1], chain: arm("Right"), angleAt: 1, labelLeft: true, muscle: 2, tint: "#ff8f3f", edge: "#93a4ff", prop: { name: "Barbell", reach: 0.56 } },
 };
 
 /** Angle at `b` between `a` and `c`, in whole degrees. For display only: the coach has its own angle math. */
